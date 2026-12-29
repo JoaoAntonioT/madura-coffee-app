@@ -1,12 +1,11 @@
 import { products } from '@/data/site/products';
-import Filters from './Filters';
 import ProductCard from './ProductCard';
 import SocialProof from './SocialProof';
 import Testimonial from './Testimonial';
 import UrgencyTimer from './UrgencyTimer';
 import { TruckIcon } from './icons';
 
-const trust = ['torra fresca toda semana', 'desde 2018 na Tijuca', '+25 mil seguidores', 'frete grátis acima de R$ 120'];
+const trust = ['torra fresca toda semana', 'desde 2018 na Tijuca', '+30 mil seguidores', 'frete grátis em SP e RJ acima de R$ 120'];
 
 export default function ProductSection() {
   return (
@@ -21,25 +20,16 @@ export default function ProductSection() {
           ))}
         </div>
 
-        <div className="sp-head">
-          <div className="sp-head-top">
-            <div>
-              <h2 className="sp-title">cafés da semana</h2>
-              <p className="sp-sub">torra artesanal · Vargem Pequena, Rio de Janeiro</p>
-            </div>
-            <div className="sp-meta">
-              <div className="sp-torra-badge">torra fresca</div>
-              <div className="sp-updated">atualizado toda semana</div>
-            </div>
-          </div>
-        </div>
+        <div className="cafes">
+          <header className="cafes-topo">
+            <p>torra artesanal · Vargem Grande, Rio de Janeiro</p>
+            <h2>cafés da semana</h2>
+            <span>torrados toda semana e moídos do seu jeito</span>
+          </header>
 
-        <Filters />
-
-        <div className="sp-grid-wrap">
-          <div className="sp-grid" role="list" aria-label="Produtos Madura Coffee">
+          <div className="cafes-grade" role="list" aria-label="Cafés Madura Coffee">
             {products.map((product) => (
-              <ProductCard key={product.number} product={product} />
+              <ProductCard key={product.name} product={product} />
             ))}
           </div>
         </div>
@@ -63,7 +53,7 @@ export default function ProductSection() {
                 <TruckIcon />
               </div>
               <div className="sp-urg-text">
-                peça até <em>quinta às 14h</em> para receber <em>essa sexta-feira</em>
+                peça até <em>quinta às 14h</em> para o café sair <em>na sexta-feira</em>
               </div>
             </div>
             <UrgencyTimer />

@@ -1,54 +1,50 @@
+'use client';
+
 import Image from 'next/image';
+import { useState } from 'react';
 import { linkWhatsApp } from '@/data/site/contato';
 
+// Eles moem na hora do pedido: quem encomenda já escolhe como quer
+const moagens = ['em grão', 'coado', 'espresso', 'prensa'];
+
 export default function ProductCard({ product }) {
-  const { number, name, origin, image, chalk, stars, halfStar, tags, scarcity, oldPrice, price, weight, featured, ribbon, ariaLabel } = product;
+  const { name, origin, image, color, tags, price, oldPrice, weight, label } = product;
+  const [moagem, setMoagem] = useState(moagens[0]);
+
+  const pedido = `Oi, Madura! Quero encomendar o ${name} (${weight}), ${moagem === 'em grão' ? 'em grão' : `moído para ${moagem}`}.`;
 
   return (
-    <article className={featured ? 'sp-card sp-card--destaque' : 'sp-card'} role="listitem" aria-label={ariaLabel}>
-      {ribbon && <div className="sp-ribbon">{ribbon}</div>}
-      <div className="sp-card-img">
-        <Image {...image} alt={image.alt} sizes="(max-width: 768px) 100vw, 460px" />
+    <article className="cafe" style={{ '--cafe-cor': color }} role="listitem">
+      <div className="cafe-foto">
+        <Image {...image} alt={image.alt} sizes="(max-width: 860px) 100vw, 440px" />
+        {label && <span className="cafe-selo">{label}</span>}
       </div>
-      <div className="sp-chalk" style={{ background: chalk }} />
-      <div className="sp-social">
-        <div className="sp-stars">
-          {Array.from({ length: stars }, (_, i) => (
-            <div key={i} className="sp-star" />
-          ))}
-          {halfStar && <div className="sp-star sp-star--half" />}
-        </div>
-      </div>
-      <div className="sp-card-body">
-        <div className="sp-card-num">{number}</div>
-        <h3 className="sp-card-name">{name}</h3>
-        <div className="sp-origin">{origin}</div>
-        <div className="sp-divider" />
-        <div className="sp-tags">
+
+      <div className="cafe-corpo">
+        <p className="cafe-origem">{origin}</p>
+        <h3 className="cafe-nome">{name}</h3>
+        <ul className="cafe-notas">
           {tags.map((tag) => (
-            <span key={tag} className="sp-tag">{tag}</span>
+            <li key={tag}>{tag}</li>
           ))}
-        </div>
-        {scarcity && (
-          <div className="sp-scarcity">
-            <div className="sp-scarcity-dot" />
-            {scarcity}
-          </div>
-        )}
-        <div className="sp-foot" style={scarcity ? undefined : { marginTop: 24 }}>
-          <div>
-            {oldPrice && <div className="sp-price-old">{oldPrice}</div>}
-            <div className="sp-price">
-              {price} <span className="sp-price-gram">/ {weight}</span>
-            </div>
-          </div>
-          <a
-            className={featured ? 'sp-btn' : 'sp-btn sp-btn--outline'}
-            href={linkWhatsApp(`Oi, Madura! Quero encomendar o ${name} (${weight}).`)}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`Encomendar ${name} pelo WhatsApp`}
-          >
+        </ul>
+
+        <fieldset className="cafe-moagem">
+          <legend>como você quer?</legend>
+          {moagens.map((opcao) => (
+            <label key={opcao}>
+              <input type="radio" name={`moagem-${name}`} checked={moagem === opcao} onChange={() => setMoagem(opcao)} />
+              <span>{opcao}</span>
+            </label>
+          ))}
+        </fieldset>
+
+        <div className="cafe-rodape">
+          <p className="cafe-preco">
+            {oldPrice && <s>{oldPrice}</s>}
+            <strong>{price}</strong> <small>/ {weight}</small>
+          </p>
+          <a className="cafe-botao" href={linkWhatsApp(pedido)} target="_blank" rel="noopener noreferrer">
             encomendar
           </a>
         </div>
