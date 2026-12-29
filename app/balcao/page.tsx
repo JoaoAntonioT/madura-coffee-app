@@ -1,9 +1,10 @@
 'use client'
 
 import { useEffect, useState, useTransition, useCallback } from 'react'
+import { useRouter } from 'next/navigation'
 import { supabase } from '../../lib/supabase'
 import { Lock, Coffee, Users, LogOut, CheckCircle, Store, DollarSign, Loader2, UserPlus, LayoutDashboard, Package, Plus, Trash2, Search, Clock, X, Banknote, CreditCard, Ban, Check, History, Download, RotateCcw, AlertTriangle, ClipboardList, Settings } from 'lucide-react'
-import { cadastrarMembro, confirmarPagamento, marcarPronto, atualizarReceitaProduto, assumirPedido, limparPedidosExpirados, cancelarPedido, marcarComoEntregue, reativarPedido, reembolsarPedido, salvarInsumoEstoque, registrarEntradaEstoque, excluirInsumoEstoque, adicionarCategoria, editarCategoria, moverCategoria, excluirCategoria, salvarProduto, toggleProdutoDisponivel, excluirProduto, atualizarMetodosPagamento } from './actions'
+import { meuPerfil, listarEquipe, cadastrarMembro, confirmarPagamento, marcarPronto, atualizarReceitaProduto, assumirPedido, limparPedidosExpirados, cancelarPedido, marcarComoEntregue, reativarPedido, reembolsarPedido, salvarInsumoEstoque, registrarEntradaEstoque, excluirInsumoEstoque, adicionarCategoria, editarCategoria, moverCategoria, excluirCategoria, salvarProduto, toggleProdutoDisponivel, excluirProduto, atualizarMetodosPagamento } from './actions'
 
 // ==========================================
 // TIPAGENS
@@ -64,8 +65,8 @@ const formatTime = (dateString: string) => {
 // ==========================================
 export default function Balcao() {
   const [user, setUser] = useState<TeamMember | null>(null)
-  const [pinInput, setPinInput] = useState('')
-  const [error, setError] = useState('')
+  const [semAcesso, setSemAcesso] = useState(false)
+  const router = useRouter()
   
   const [activeTab, setActiveTab] = useState<'ATENDIMENTO' | 'CAIXA' | 'PREPARO' | 'EQUIPE' | 'PRODUTOS' | 'HISTORICO' | 'ESTOQUE' | 'CONFIG'>('ATENDIMENTO')
   const [paymentSettings, setPaymentSettings] = useState({ pix: true, credit_card: true, counter: true })
@@ -99,16 +100,14 @@ export default function Balcao() {
   const [entradaModal, setEntradaModal] = useState<{name: string, packagesCount: number, packageSize: number, packageUnit: string, totalCost: number, purchaseDate: string} | null>(null)
   const [entradasEstoque, setEntradasEstoque] = useState<any[]>([])
 
-  // Verifica login salvo
+  // Pergunta ao servidor quem está logado
   useEffect(() => {
-    const savedUser = localStorage.getItem('balcao_user')
-    if (savedUser) {
-      const parsedUser = JSON.parse(savedUser)
-      setUser(parsedUser)
-      if (parsedUser.role === 'VENDEDOR') setActiveTab('ATENDIMENTO')
-      else if (parsedUser.role === 'BARISTA') setActiveTab('PREPARO')
-      else setActiveTab('ATENDIMENTO')
-    }
+    localStorage.removeItem('balcao_user') // sobra do login antigo por PIN
+    meuPerfil().then((membro) => {
+      if (!membro) return setSemAcesso(true)
+      setUser(membro)
+      setActiveTab(membro.role === 'BARISTA' ? 'PREPARO' : 'ATENDIMENTO')
+    })
   }, [])
 
   // ==========================================
@@ -154,8 +153,7 @@ export default function Balcao() {
     if (data) setHistorico(data)
     
     if (teamMembers.length === 0) {
-      const { data: tData } = await supabase.from('team').select('id, name')
-      if (tData) setTeamMembers(tData)
+      setTeamMembers(await listarEquipe())
     }
   }, [teamMembers.length])
 
@@ -182,9 +180,7 @@ export default function Balcao() {
 
     // Carrega equipe em background para mostrar nomes nos cards de preparo
     if (teamMembers.length === 0) {
-      supabase.from('team').select('id, name').then(({ data }) => {
-        if (data) setTeamMembers(data)
-      })
+      listarEquipe().then(setTeamMembers)
     }
     if (productsList.length === 0) {
       supabase.from('products').select('*').order('name').then(({ data }) => {
@@ -254,25 +250,9 @@ export default function Balcao() {
   // ==========================================
   // HANDLERS E AÇÕES
   // ==========================================
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setError('')
-    const { data } = await supabase.from('team').select('*').eq('pin', pinInput).single()
-    if (data) {
-      setUser(data)
-      localStorage.setItem('balcao_user', JSON.stringify(data))
-      setPinInput('')
-      if (data.role === 'VENDEDOR') setActiveTab('ATENDIMENTO')
-      else if (data.role === 'BARISTA') setActiveTab('PREPARO')
-      else setActiveTab('ATENDIMENTO')
-    } else {
-      setError('PIN incorreto ou não encontrado.')
-    }
-  }
-
-  const handleLogout = () => {
-    setUser(null)
-    localStorage.removeItem('balcao_user')
+  const handleLogout = async () => {
+    await supabase.auth.signOut()
+    router.replace('/entrar')
   }
 
   const handleCadastro = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -284,8 +264,7 @@ export default function Balcao() {
       if (res.success) { 
         alert('Membro cadastrado!')
         form.reset()
-        const { data: tData } = await supabase.from('team').select('id, name')
-        if (tData) setTeamMembers(tData)
+        setTeamMembers(await listarEquipe())
       }
       else {
         alert(`Erro: ${res.error}`)
@@ -387,7 +366,7 @@ export default function Balcao() {
     if (!user) return
     setLoadingId(orderId)
     startTransition(async () => {
-      const res = await assumirPedido(orderId, user.id)
+      const res = await assumirPedido(orderId)
       if (!res.success) alert(`Aviso: ${res.error}`)
       await fetchOrders()
       setLoadingId(null)
@@ -532,17 +511,15 @@ export default function Balcao() {
   // ==========================================
   if (!user) {
     return (
-      <div className="min-h-screen bg-[#3E2723] flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-2xl shadow-xl max-w-sm w-full text-center">
-          <div className="w-16 h-16 bg-amber-100 text-[#3E2723] rounded-full flex items-center justify-center mx-auto mb-6"><Lock size={32} /></div>
-          <h1 className="text-2xl font-black text-[#3E2723] mb-2">Acesso Restrito</h1>
-          <p className="text-custom-gray mb-6">Digite seu PIN de acesso à operação</p>
-          <form onSubmit={handleLogin}>
-            <input type="password" inputMode="numeric" maxLength={6} placeholder="******" value={pinInput} onChange={(e) => setPinInput(e.target.value.replace(/\D/g, ''))} className="w-full text-center text-3xl tracking-widest border-2 border-custom-border/20 rounded-xl p-4 mb-4 focus:border-[#3E2723] outline-none" />
-            {error && <p className="text-red text-sm mb-4 font-medium">{error}</p>}
-            <button type="submit" className="w-full bg-[#3E2723] text-white font-bold py-4 rounded-xl hover:bg-[#4E342E] transition-colors">Entrar</button>
-          </form>
-        </div>
+      <div className="min-h-screen bg-[#3E2723] flex flex-col gap-4 items-center justify-center p-4 text-white text-center">
+        {semAcesso ? (
+          <>
+            <p className="font-bold">Esta conta não tem acesso ao balcão.</p>
+            <button onClick={handleLogout} className="bg-white text-[#3E2723] font-bold px-6 py-3 rounded-xl">Entrar com outra conta</button>
+          </>
+        ) : (
+          <Loader2 className="w-8 h-8 animate-spin" />
+        )}
       </div>
     )
   }
@@ -963,8 +940,12 @@ export default function Balcao() {
                 <input name="name" type="text" required className="w-full p-3 border-2 border-custom-border/20 rounded-lg focus:border-[#3E2723]" placeholder="Ex: Maria Vendedora"/>
               </div>
               <div>
-                <label className="block text-sm font-bold text-medium-brown mb-1">PIN de Acesso (6 dígitos)</label>
-                <input name="pin" type="password" pattern="[0-9]*" inputMode="numeric" required maxLength={6} className="w-full p-3 border-2 border-custom-border/20 rounded-lg focus:border-[#3E2723]" placeholder="******"/>
+                <label className="block text-sm font-bold text-medium-brown mb-1">E-mail</label>
+                <input name="email" type="email" required autoComplete="off" className="w-full p-3 border-2 border-custom-border/20 rounded-lg focus:border-[#3E2723]" placeholder="pessoa@email.com"/>
+              </div>
+              <div>
+                <label className="block text-sm font-bold text-medium-brown mb-1">Senha inicial (mínimo 8 caracteres)</label>
+                <input name="password" type="password" required minLength={8} autoComplete="new-password" className="w-full p-3 border-2 border-custom-border/20 rounded-lg focus:border-[#3E2723]"/>
               </div>
               <div>
                 <label className="block text-sm font-bold text-medium-brown mb-1">Cargo / Permissão</label>

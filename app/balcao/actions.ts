@@ -2,19 +2,27 @@
 
 import { supabaseAdmin as supabase } from '../../lib/supabaseAdmin'
 import { revalidatePath } from 'next/cache'
+import { after } from 'next/server'
+import { membroAtual, membroComCargo } from '../../lib/auth'
 
-// Ação para Aba EQUIPE: Cadastrar novo membro
+const SEM_PERMISSAO = 'Sem permissão. Entre com uma conta autorizada.'
+
+// Ação para Aba EQUIPE: cria a conta de acesso e liga o membro a ela
 export async function cadastrarMembro(formData: FormData) {
-  const name = formData.get('name') as string
-  const pin = formData.get('pin') as string
-  const role = formData.get('role') as string
+  if (!(await membroComCargo('ADMIN'))) return { success: false, error: SEM_PERMISSAO }
 
-  const { error } = await supabase
-    .from('team')
-    .insert([{ name, pin, role }])
+  const name = String(formData.get('name') || '').trim()
+  const email = String(formData.get('email') || '').trim().toLowerCase()
+  const password = String(formData.get('password') || '')
+  const role = String(formData.get('role') || '')
+  if (!name || !email || password.length < 8) return { success: false, error: 'Preencha tudo. A senha precisa de 8 caracteres ou mais.' }
 
+  const { data, error: authError } = await supabase.auth.admin.createUser({ email, password, email_confirm: true })
+  if (authError) return { success: false, error: authError.message }
+
+  const { error } = await supabase.from('team').insert([{ name, role, user_id: data.user.id }])
   if (error) {
-    if (error.code === '23505') return { success: false, error: 'Este PIN já está em uso.' }
+    await supabase.auth.admin.deleteUser(data.user.id) // não deixa conta solta
     return { success: false, error: error.message }
   }
 
@@ -22,8 +30,19 @@ export async function cadastrarMembro(formData: FormData) {
   return { success: true }
 }
 
+export async function meuPerfil() {
+  return membroAtual()
+}
+
+export async function listarEquipe() {
+  if (!(await membroAtual())) return []
+  const { data } = await supabase.from('team').select('id, name')
+  return data || []
+}
+
 // Ação para Aba CAIXA: Confirmar Pagamento Manual
 export async function confirmarPagamento(orderId: string, tipoPagamento: 'dinheiro' | 'maquininha') {
+  if (!(await membroComCargo('ADMIN', 'VENDEDOR'))) return { success: false, error: SEM_PERMISSAO }
   try {
     const { error } = await supabase
       .from('orders')
@@ -40,7 +59,7 @@ export async function confirmarPagamento(orderId: string, tipoPagamento: 'dinhei
   }
 }
 
-export async function processarBaixaEstoque(orderId: string) {
+async function processarBaixaEstoque(orderId: string) {
   try {
     // 1. Busca os itens do pedido
     const { data: items } = await supabase
@@ -78,6 +97,7 @@ export async function processarBaixaEstoque(orderId: string) {
 
 // Ação para Aba PREPARO: Marcar como Pronto
 export async function marcarPronto(orderId: string) {
+  if (!(await membroComCargo('ADMIN', 'BARISTA'))) return { success: false, error: SEM_PERMISSAO }
   const { error } = await supabase
     .from('orders')
     .update({ status: 'READY' })
@@ -85,8 +105,8 @@ export async function marcarPronto(orderId: string) {
 
   if (error) return { success: false, error: error.message }
   
-  // Roda a baixa de estoque em background (sem travar a interface)
-  processarBaixaEstoque(orderId)
+  // Roda depois da resposta, sem travar a interface e sem ser interrompida na Vercel
+  after(() => processarBaixaEstoque(orderId))
 
   return { success: true }
 }
@@ -100,6 +120,7 @@ function normalizarParaMenorUnidade(qty: number, unit: string): { baseQty: numbe
 }
 
 export async function registrarEntradaEstoque(params: { name: string; packagesCount: number; packageSize: number; packageUnit: string; totalCost: number; purchaseDate: string }) {
+  if (!(await membroComCargo('ADMIN'))) return { success: false, error: SEM_PERMISSAO }
   try {
     const cleanName = params.name.trim()
     if (!cleanName) throw new Error('Informe o nome do insumo.')
@@ -145,6 +166,7 @@ export async function registrarEntradaEstoque(params: { name: string; packagesCo
 }
 
 export async function salvarInsumoEstoque(id: string | null, name: string, quantity: number, unit: string) {
+  if (!(await membroComCargo('ADMIN'))) return { success: false, error: SEM_PERMISSAO }
   const normalized = normalizarParaMenorUnidade(Number(quantity) || 0, unit); quantity = normalized.baseQty; unit = normalized.baseUnit;
   try {
     if (id) {
@@ -166,6 +188,7 @@ export async function salvarInsumoEstoque(id: string | null, name: string, quant
 }
 
 export async function excluirInsumoEstoque(id: string) {
+  if (!(await membroComCargo('ADMIN'))) return { success: false, error: SEM_PERMISSAO }
   try {
     const { error } = await supabase.from('inventory').delete().eq('id', id)
     if (error) throw error
@@ -176,7 +199,11 @@ export async function excluirInsumoEstoque(id: string) {
   }
 }
 
-export async function assumirPedido(orderId: string, teamMemberId: string) {
+export async function assumirPedido(orderId: string) {
+  // Quem assume é quem está logado, e não um id enviado pelo navegador
+  const membro = await membroComCargo('ADMIN', 'BARISTA')
+  if (!membro) return { success: false, error: SEM_PERMISSAO }
+
   // 1. Verifica se alguém já assumiu antes de gravar (Evita concorrência)
   const { data: orderToCheck, error: checkError } = await supabase
     .from('orders')
@@ -192,7 +219,7 @@ export async function assumirPedido(orderId: string, teamMemberId: string) {
     .from('orders')
     .update({ 
       status: 'IN_PRODUCTION',
-      assigned_to: teamMemberId 
+      assigned_to: membro.id 
     })
     .eq('id', orderId)
 
@@ -205,6 +232,7 @@ export async function assumirPedido(orderId: string, teamMemberId: string) {
 // Adicione no final do seu app/balcao/actions.ts
 
 export async function atualizarReceitaProduto(productId: string, instructions: string, ingredients: any[]) {
+  if (!(await membroComCargo('ADMIN'))) return { success: false, error: SEM_PERMISSAO }
   try {
     const { error } = await supabase
       .from('products')
@@ -224,6 +252,7 @@ export async function atualizarReceitaProduto(productId: string, instructions: s
   }
 }
 export async function limparPedidosExpirados() {
+  if (!(await membroComCargo('ADMIN', 'BARISTA', 'VENDEDOR'))) return
   try {
     
     const limiteExpiracao = new Date(Date.now() - 15 * 60 * 1000).toISOString()
@@ -242,6 +271,7 @@ export async function limparPedidosExpirados() {
 }
 
 export async function cancelarPedido(orderId: string) {
+  if (!(await membroComCargo('ADMIN', 'VENDEDOR'))) return { success: false, error: SEM_PERMISSAO }
   try {
     const { error } = await supabase
       .from('orders')
@@ -256,6 +286,7 @@ export async function cancelarPedido(orderId: string) {
 }
 
 export async function marcarComoEntregue(orderId: string) {
+  if (!(await membroComCargo('ADMIN', 'BARISTA', 'VENDEDOR'))) return { success: false, error: SEM_PERMISSAO }
   try {
     const { error } = await supabase
       .from('orders')
@@ -273,6 +304,7 @@ export async function marcarComoEntregue(orderId: string) {
 import { MercadoPagoConfig, PaymentRefund } from 'mercadopago'
 
 export async function reembolsarPedido(orderId: string, isPartial: boolean, amountToRefund?: number) {
+  if (!(await membroComCargo('ADMIN'))) return { success: false, error: SEM_PERMISSAO }
   try {
     const { data: order } = await supabase.from('orders').select('*').eq('id', orderId).single()
     if (!order) return { success: false, error: 'Pedido não encontrado' }
@@ -314,6 +346,7 @@ export async function reembolsarPedido(orderId: string, isPartial: boolean, amou
 }
 
 export async function reativarPedido(orderId: string) {
+  if (!(await membroComCargo('ADMIN'))) return { success: false, error: SEM_PERMISSAO }
   try {
     await supabase.from('orders').update({ status: 'PAID' }).eq('id', orderId)
     revalidatePath('/balcao')
@@ -328,6 +361,7 @@ export async function reativarPedido(orderId: string) {
 // ==========================================
 
 export async function adicionarCategoria(name: string, sortOrder: number) {
+  if (!(await membroComCargo('ADMIN'))) return { success: false, error: SEM_PERMISSAO }
   const { error } = await supabase.from('categories').insert([{ name, sort_order: sortOrder }])
   if (error) return { success: false, error: error.message }
   revalidatePath('/balcao')
@@ -335,6 +369,7 @@ export async function adicionarCategoria(name: string, sortOrder: number) {
 }
 
 export async function editarCategoria(id: string, name: string) {
+  if (!(await membroComCargo('ADMIN'))) return { success: false, error: SEM_PERMISSAO }
   const { error } = await supabase.from('categories').update({ name }).eq('id', id)
   if (error) return { success: false, error: error.message }
   revalidatePath('/balcao')
@@ -342,6 +377,7 @@ export async function editarCategoria(id: string, name: string) {
 }
 
 export async function moverCategoria(id: string, currentOrder: number, direction: 'up' | 'down') {
+  if (!(await membroComCargo('ADMIN'))) return { success: false, error: SEM_PERMISSAO }
   const newOrder = direction === 'up' ? currentOrder - 1 : currentOrder + 1;
   const { data: swapCat } = await supabase.from('categories').select('*').eq('sort_order', newOrder).single();
   
@@ -354,6 +390,7 @@ export async function moverCategoria(id: string, currentOrder: number, direction
 }
 
 export async function excluirCategoria(id: string) {
+  if (!(await membroComCargo('ADMIN'))) return { success: false, error: SEM_PERMISSAO }
   const { error } = await supabase.from('categories').delete().eq('id', id)
   if (error) return { success: false, error: error.message }
   revalidatePath('/balcao')
@@ -361,6 +398,7 @@ export async function excluirCategoria(id: string) {
 }
 
 export async function salvarProduto(id: string | null, categoryId: string, name: string, description: string, price: number) {
+  if (!(await membroComCargo('ADMIN'))) return { success: false, error: SEM_PERMISSAO }
   if (id) {
     const { error } = await supabase.from('products').update({ category_id: categoryId, name, description, price }).eq('id', id)
     if (error) return { success: false, error: error.message }
@@ -373,6 +411,7 @@ export async function salvarProduto(id: string | null, categoryId: string, name:
 }
 
 export async function toggleProdutoDisponivel(id: string, is_available: boolean) {
+  if (!(await membroComCargo('ADMIN'))) return { success: false, error: SEM_PERMISSAO }
   const { error } = await supabase.from('products').update({ is_available }).eq('id', id)
   if (error) return { success: false, error: error.message }
   revalidatePath('/balcao')
@@ -380,6 +419,7 @@ export async function toggleProdutoDisponivel(id: string, is_available: boolean)
 }
 
 export async function excluirProduto(id: string) {
+  if (!(await membroComCargo('ADMIN'))) return { success: false, error: SEM_PERMISSAO }
   const { error } = await supabase.from('products').delete().eq('id', id)
   if (error) return { success: false, error: error.message }
   revalidatePath('/balcao')
@@ -391,6 +431,7 @@ export async function excluirProduto(id: string) {
 // ==========================================
 
 export async function atualizarMetodosPagamento(methods: {pix: boolean, credit_card: boolean, counter: boolean}) {
+  if (!(await membroComCargo('ADMIN'))) return { success: false, error: SEM_PERMISSAO }
   const { error } = await supabase.from('settings').update({ value: methods }).eq('id', 'payment_methods')
   if (error) return { success: false, error: error.message }
   revalidatePath('/checkout')
