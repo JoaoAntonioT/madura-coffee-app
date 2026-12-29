@@ -9,9 +9,9 @@ export default function Hero() {
           <span className="dot">•</span> TORREFADORA POPULAR CARIOCA
         </p>
         <h1 className="title">
-          café maduro,
+          café com malemolência
           <br />
-          alma <span className="highlight">carioca.</span>
+          e <span className="highlight">borogodó.</span>
         </h1>
         <div className="hero-ctas">
           <Link href="/cardapio" className="cta cta--principal">pedir na loja</Link>

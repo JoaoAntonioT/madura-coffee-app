@@ -6,7 +6,7 @@ import './home.css';
 
 export const metadata = {
   title: 'Madura Coffee | Alma Carioca',
-  description: 'Madura Coffee - Torrefadora Popular Carioca. Café maduro, alma carioca.',
+  description: 'Madura Coffee - Torrefadora Popular Carioca. Café com malemolência e borogodó.',
 };
 
 export default function Home() {
