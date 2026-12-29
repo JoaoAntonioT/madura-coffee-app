@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState, useCallback } from 'react'
-import { supabase } from '../../lib/supabase'
+import { buscarPedidos } from '../pedido/actions'
 import Link from 'next/link'
 import { ChevronLeft, Coffee, Clock, CheckCircle, AlertCircle, ArrowRight, ShoppingBag } from 'lucide-react'
 
@@ -45,36 +45,16 @@ export default function MeusPedidos() {
     // Garante que todos estejam sincronizados no histórico
     localStorage.setItem('order_tokens_history', JSON.stringify(allTokens))
 
-    const { data } = await supabase
-      .from('orders')
-      .select('*, order_items(*)')
-      .in('token', allTokens)
-      .order('created_at', { ascending: false })
-
-    if (data) {
-      setOrders(data)
-    }
+    setOrders(await buscarPedidos(allTokens))
     setLoading(false)
   }, [])
 
   useEffect(() => {
     fetchMyOrders()
 
-    const channel = supabase
-      .channel('customer-orders-list')
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'orders' },
-        () => {
-          fetchMyOrders()
-        }
-      )
-      .subscribe()
-
     const interval = setInterval(fetchMyOrders, 4000)
 
     return () => {
-      supabase.removeChannel(channel)
       clearInterval(interval)
     }
   }, [fetchMyOrders])

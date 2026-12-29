@@ -4,6 +4,7 @@ import { useEffect, useState, use } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '../../../lib/supabase'
 import { Copy, Check, QrCode, CreditCard, Store } from 'lucide-react'
+import { buscarPedido, posicaoNaFila } from '../actions'
 import { initMercadoPago, Payment } from '@mercadopago/sdk-react'
 
 // Proteção: Só inicializa se a chave existir, evitando crash na Vercel (Erro 500)
@@ -38,27 +39,11 @@ export default function OrderStatus({ params }: { params: Promise<{ token: strin
       }
     }
 
-    const { data: orderData } = await supabase
-      .from('orders')
-      .select('*, order_items(*)')
-      .eq('token', token)
-      .single()
-    
+    const { order: orderData, pix } = await buscarPedido(token)
+
     if (orderData) {
       setOrder(orderData)
-      
-      if (orderData.status === 'AWAITING_PAYMENT') {
-        const { data: pix } = await supabase
-          .from('payment_attempts')
-          .select('*')
-          .eq('order_id', orderData.id)
-          .eq('status', 'PENDING')
-          .single()
-
-        if (pix && pix.qr_code) {
-          setPixData({ qr_code: pix.qr_code, qr_code_base64: pix.qr_code_base64 })
-        }
-      }
+      if (pix?.qr_code) setPixData({ qr_code: pix.qr_code, qr_code_base64: pix.qr_code_base64 })
     }
   }
 
@@ -68,22 +53,6 @@ export default function OrderStatus({ params }: { params: Promise<{ token: strin
       localStorage.setItem('order_tokens_history', JSON.stringify([token, ...savedTokens]))
     }
     fetchOrder()
-    
-    const channel = supabase
-      .channel(`order-${token}`)
-      .on(
-        'postgres_changes',
-        {
-          event: 'UPDATE',
-          schema: 'public',
-          table: 'orders',
-          filter: `token=eq.${token}`
-        },
-        (payload) => {
-          setOrder((prev: any) => ({ ...prev, ...payload.new }))
-        }
-      )
-      .subscribe()
     
     let interval: NodeJS.Timeout
     
@@ -99,7 +68,6 @@ export default function OrderStatus({ params }: { params: Promise<{ token: strin
     }
 
     return () => {
-      supabase.removeChannel(channel)
       if (interval) clearInterval(interval)
     }
   }, [token, paymentMethod])
@@ -107,12 +75,7 @@ export default function OrderStatus({ params }: { params: Promise<{ token: strin
   useEffect(() => {
     if (order && (order.status === 'PAID' || order.status === 'IN_PRODUCTION')) {
       const fetchQueuePosition = async () => {
-        const { count } = await supabase
-          .from('orders')
-          .select('*', { count: 'exact', head: true })
-          .in('status', ['PAID', 'IN_PRODUCTION'])
-          .lt('created_at', order.created_at)
-          
+        const count = await posicaoNaFila(token)
         if (count !== null) setQueuePosition(count)
       }
       

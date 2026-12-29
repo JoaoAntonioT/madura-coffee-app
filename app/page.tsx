@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase'
 import { Plus, X, ShoppingBag, ArrowRight, ClipboardList, Search } from 'lucide-react'
 import { useCartStore } from '../lib/store'
 import Link from 'next/link'
+import { buscarPedidos } from './pedido/actions'
 
 type Product = {
   id: string
@@ -41,19 +42,14 @@ export default function Menu() {
       if (!savedTokens.includes(token)) {
         localStorage.setItem('order_tokens_history', JSON.stringify([token, ...savedTokens]))
       }
-      supabase
-        .from('orders')
-        .select('status')
-        .eq('token', token)
-        .single()
-        .then(({ data }) => {
-          if (data && !['DELIVERED', 'CANCELLED', 'REFUNDED', 'EXPIRED'].includes(data.status)) {
-            setActiveToken(token)
-          } else {
-            localStorage.removeItem('active_order_token')
-            setActiveToken(null)
-          }
-        })
+      buscarPedidos([token]).then(([data]) => {
+        if (data && !['DELIVERED', 'CANCELLED', 'REFUNDED', 'EXPIRED'].includes(data.status)) {
+          setActiveToken(token)
+        } else {
+          localStorage.removeItem('active_order_token')
+          setActiveToken(null)
+        }
+      })
     }
 
     async function fetchMenu() {
