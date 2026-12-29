@@ -165,7 +165,7 @@ body:has(.page-home)::after {
 
 @media (max-width: 992px) {
   body:has(.page-home) {
-    padding-top: 0;
+    padding-top: 12px;
   }
 
   .page-home .hero-text {

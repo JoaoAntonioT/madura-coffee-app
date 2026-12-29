@@ -284,8 +284,13 @@
     box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
   }
 
+  /* No celular o bloco continua arredondado, com o menu dentro dele */
   .hero-card {
-    border-radius: 0;
+    min-height: 0;
+  }
+
+  .logo-img {
+    height: 48px;
   }
 
 }
@@ -331,6 +336,10 @@
 }
 
 @media (max-width: 480px) {
+  .logo-img {
+    height: 40px;
+  }
+
   .logo {
     height: 44px;
     margin-bottom: 0;
