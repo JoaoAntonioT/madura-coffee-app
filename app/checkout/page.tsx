@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useCartStore } from '../../lib/store'
-import { supabase } from '../../lib/supabase'
+import { criarPedido } from './actions'
 import { useRouter } from 'next/navigation'
 import { ChevronLeft, Minus, Plus, Trash2 } from 'lucide-react'
 import Link from 'next/link'
@@ -25,38 +25,15 @@ export default function Checkout() {
     
     setLoading(true)
 
-    // 1. Cria o Pedido principal no banco
-    const { data: order, error: orderError } = await supabase
-      .from('orders')
-      .insert({
-        customer_name: name.trim(),
-        customer_email: email.trim() || null,
-        total_amount: totalPrice()
-      })
-      .select()
-      .single()
+    // O servidor busca os preços e calcula o total
+    const order = await criarPedido(
+      name,
+      email,
+      items.map(item => ({ productId: item.product.id, quantity: item.quantity, observation: item.observation }))
+    ).catch(() => null)
 
-    if (orderError || !order) {
-      alert('Erro ao criar pedido. Tente novamente.')
-      setLoading(false)
-      return
-    }
-
-    // 2. Prepara os itens do carrinho para salvar
-    const orderItems = items.map(item => ({
-      order_id: order.id,
-      product_id: item.product.id,
-      product_name: item.product.name,
-      price: item.product.price,
-      quantity: item.quantity,
-      observation: item.observation
-    }))
-
-    // 3. Salva os itens no banco
-    const { error: itemsError } = await supabase.from('order_items').insert(orderItems)
-
-    if (itemsError) {
-      alert('Erro ao salvar os itens do pedido.')
+    if (!order?.success) {
+      alert(order?.error || 'Erro ao criar pedido. Tente novamente.')
       setLoading(false)
       return
     }

@@ -11,6 +11,7 @@ type Product = {
   name: string
   description: string
   price: number
+  is_available: boolean | null
 }
 
 type Category = {
@@ -64,7 +65,8 @@ export default function Menu() {
       if (data) {
         const formattedData = data.map(cat => ({
           ...cat,
-          products: cat.products.sort((a: Product, b: Product) => a.name.localeCompare(b.name))
+          // Esgotados não aparecem; categoria que ficar vazia some pelo filtro abaixo
+          products: cat.products.filter((p: Product) => p.is_available !== false).sort((a: Product, b: Product) => a.name.localeCompare(b.name))
         }))
         setCategories(formattedData)
       }
