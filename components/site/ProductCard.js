@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import { linkWhatsApp } from '@/data/site/contato';
 
 export default function ProductCard({ product }) {
   const { number, name, origin, image, chalk, stars, halfStar, tags, scarcity, oldPrice, price, weight, featured, ribbon, ariaLabel } = product;
@@ -41,9 +42,15 @@ export default function ProductCard({ product }) {
               {price} <span className="sp-price-gram">/ {weight}</span>
             </div>
           </div>
-          <button className={featured ? 'sp-btn' : 'sp-btn sp-btn--outline'} aria-label={`Adicionar ${name} ao carrinho`}>
-            adicionar
-          </button>
+          <a
+            className={featured ? 'sp-btn' : 'sp-btn sp-btn--outline'}
+            href={linkWhatsApp(`Oi, Madura! Quero encomendar o ${name} (${weight}).`)}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Encomendar ${name} pelo WhatsApp`}
+          >
+            encomendar
+          </a>
         </div>
       </div>
     </article>

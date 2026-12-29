@@ -3,13 +3,14 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
+import { linkWhatsApp } from '@/data/site/contato';
 import { MenuIcon } from './icons';
 
 const links = [
   { href: '/', label: 'cafés' },
   { href: '/cardapio', label: 'cardápio da loja' },
   { href: '/caminho-do-cafe', label: 'da fazenda à xícara' },
-  { href: '#', label: 'contato' },
+  { href: linkWhatsApp('Oi, Madura!'), label: 'contato' },
 ];
 
 // Cabeçalho + linha decorativa, usado nas duas páginas

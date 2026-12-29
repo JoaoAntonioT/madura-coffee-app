@@ -891,3 +891,8 @@ body:has(.page-home)::after {
 .page-home {
   display: contents;
 }
+
+.page-home a.sp-btn {
+  text-decoration: none;
+  white-space: nowrap;
+}
