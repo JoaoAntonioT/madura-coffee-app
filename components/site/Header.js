@@ -2,12 +2,13 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useState } from 'react';
+import { usePathname } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import { linkWhatsApp } from '@/data/site/contato';
 import { MenuIcon } from './icons';
 
 const links = [
-  { href: '/', label: 'cafés' },
+  { href: '/#cafes', label: 'cafés da semana' },
   { href: '/cardapio', label: 'cardápio da loja' },
   { href: '/caminho-do-cafe', label: 'da fazenda à xícara' },
   { href: '/conta', label: 'minha conta' },
@@ -17,6 +18,13 @@ const links = [
 // Cabeçalho + linha decorativa, usado nas duas páginas
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const pagina = usePathname();
+
+  useEffect(() => {
+    const aoTeclar = (e) => e.key === 'Escape' && setMenuOpen(false);
+    window.addEventListener('keydown', aoTeclar);
+    return () => window.removeEventListener('keydown', aoTeclar);
+  }, []);
 
   return (
     <>
@@ -27,9 +35,9 @@ export default function Header() {
           </Link>
         </div>
 
-        <nav className={menuOpen ? 'nav-links open' : 'nav-links'}>
+        <nav id="menu-site" className={menuOpen ? 'nav-links open' : 'nav-links'}>
           {links.map((link) => (
-            <Link key={link.label} href={link.href} onClick={() => setMenuOpen(false)}>
+            <Link key={link.label} href={link.href} aria-current={link.href.split('#')[0] === pagina ? 'page' : undefined} onClick={() => setMenuOpen(false)}>
               {link.label}
             </Link>
           ))}
@@ -39,11 +47,18 @@ export default function Header() {
           <Link href="/cardapio" className="btn-pedir-agora">pedir agora</Link>
           <button
             className="menu-toggle"
-            aria-label="Abrir menu"
+            aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'}
+            aria-controls="menu-site"
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((open) => !open)}
           >
-            <MenuIcon />
+            {menuOpen ? (
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFB905" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            ) : (
+              <MenuIcon />
+            )}
           </button>
         </div>
       </header>
