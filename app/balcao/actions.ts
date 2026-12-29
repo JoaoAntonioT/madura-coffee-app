@@ -4,6 +4,7 @@ import { supabaseAdmin as supabase } from '../../lib/supabaseAdmin'
 import { revalidatePath } from 'next/cache'
 import { after } from 'next/server'
 import { membroAtual, membroComCargo } from '../../lib/auth'
+import { AGUARDANDO_PAGAMENTO, PAGAMENTO_ONLINE } from '../../lib/pagamento'
 
 const SEM_PERMISSAO = 'Sem permissão. Entre com uma conta autorizada.'
 
@@ -44,15 +45,18 @@ export async function listarEquipe() {
 export async function confirmarPagamento(orderId: string, tipoPagamento: 'dinheiro' | 'maquininha') {
   if (!(await membroComCargo('ADMIN', 'VENDEDOR'))) return { success: false, error: SEM_PERMISSAO }
   try {
-    const { error } = await supabase
+    const { data: alterados, error } = await supabase
       .from('orders')
       .update({ 
         status: 'PAID', 
         payment_method: tipoPagamento
       })
       .eq('id', orderId)
+      .in('status', AGUARDANDO_PAGAMENTO) // evita cobrar duas vezes
+      .select('id')
 
     if (error) throw error
+    if (!alterados?.length) return { success: false, error: 'Este pedido não está mais aguardando pagamento.' }
     return { success: true }
   } catch (error: any) {
     return { success: false, error: error.message }
@@ -277,6 +281,7 @@ export async function cancelarPedido(orderId: string) {
       .from('orders')
       .update({ status: 'CANCELLED' })
       .eq('id', orderId)
+      .in('status', [...AGUARDANDO_PAGAMENTO, 'PAID', 'IN_PRODUCTION', 'READY'])
 
     if (error) throw error
     return { success: true }
@@ -309,33 +314,38 @@ export async function reembolsarPedido(orderId: string, isPartial: boolean, amou
     const { data: order } = await supabase.from('orders').select('*').eq('id', orderId).single()
     if (!order) return { success: false, error: 'Pedido não encontrado' }
 
-    const isOnline = ['pix', 'card', 'PIX', 'CREDIT_CARD'].includes(order.payment_method || '')
-
-    if (isOnline) {
-      const { data: attempt } = await supabase.from('payment_attempts')
-        .select('*')
-        .eq('order_id', orderId)
-        .not('provider_payment_id', 'is', null)
-        .order('created_at', { ascending: false })
-        .limit(1)
-        .single()
-      
-      if (!attempt || !attempt.provider_payment_id) {
-         return { success: false, error: 'Nenhum ID de pagamento (MercadoPago) encontrado para estorno online.' }
-      }
-
-      const client = new MercadoPagoConfig({ accessToken: process.env.MERCADOPAGO_ACCESS_TOKEN! })
-      const refund = new PaymentRefund(client)
-      
-      const refundData: any = { payment_id: attempt.provider_payment_id }
-      if (isPartial && amountToRefund) {
-        refundData.body = { amount: amountToRefund }
-      }
-      
-      await refund.create(refundData)
+    if (order.status === 'REFUNDED') return { success: false, error: 'Este pedido já foi reembolsado.' }
+    if (isPartial && !(Number(amountToRefund) > 0 && Number(amountToRefund) <= Number(order.total_amount))) {
+      return { success: false, error: 'Valor de reembolso inválido.' }
     }
 
-    await supabase.from('orders').update({ status: 'REFUNDED' }).eq('id', orderId)
+    // Se existe cobrança aprovada no Mercado Pago, o dinheiro volta por lá
+    const { data: attempt, error: attemptError } = await supabase
+      .from('payment_attempts')
+      .select('provider_payment_id')
+      .eq('order_id', orderId)
+      .eq('status', 'APPROVED')
+      .not('provider_payment_id', 'is', null)
+      .limit(1)
+      .maybeSingle()
+    if (attemptError) throw attemptError
+
+    if (attempt) {
+      const client = new MercadoPagoConfig({ accessToken: process.env.MERCADOPAGO_ACCESS_TOKEN! })
+      const refund = new PaymentRefund(client)
+      const payment_id = attempt.provider_payment_id
+      const requestOptions = { idempotencyKey: `estorno-${orderId}-${isPartial ? amountToRefund : 'total'}` }
+
+      if (isPartial) await refund.create({ payment_id, body: { amount: Number(amountToRefund) }, requestOptions })
+      else await refund.total({ payment_id, requestOptions })
+    } else if (PAGAMENTO_ONLINE.includes(order.payment_method || '')) {
+      return { success: false, error: 'Não achei uma cobrança aprovada para este pedido. Confira no Mercado Pago.' }
+    } else if (!order.payment_method) {
+      return { success: false, error: 'Este pedido nunca foi pago.' }
+    }
+
+    const { error: updateError } = await supabase.from('orders').update({ status: 'REFUNDED' }).eq('id', orderId)
+    if (updateError) throw updateError
     
     revalidatePath('/balcao')
     return { success: true }
@@ -348,7 +358,14 @@ export async function reembolsarPedido(orderId: string, isPartial: boolean, amou
 export async function reativarPedido(orderId: string) {
   if (!(await membroComCargo('ADMIN'))) return { success: false, error: SEM_PERMISSAO }
   try {
-    await supabase.from('orders').update({ status: 'PAID' }).eq('id', orderId)
+    const { data: alterados, error } = await supabase
+      .from('orders')
+      .update({ status: 'PAID' })
+      .eq('id', orderId)
+      .in('status', ['CANCELLED', 'EXPIRED', 'DELIVERED']) // reembolsado não volta
+      .select('id')
+    if (error) throw error
+    if (!alterados?.length) return { success: false, error: 'Este pedido não pode ser reativado.' }
     revalidatePath('/balcao')
     return { success: true }
   } catch (error: any) {

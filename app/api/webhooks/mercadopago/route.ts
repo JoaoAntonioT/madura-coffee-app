@@ -1,68 +1,62 @@
 import { NextResponse } from 'next/server'
 import { MercadoPagoConfig, Payment } from 'mercadopago'
-import { createClient } from '@supabase/supabase-js'
+import { supabaseAdmin as supabase } from '../../../../lib/supabaseAdmin'
+import { AGUARDANDO_PAGAMENTO } from '../../../../lib/pagamento'
 
-// Nosso banco de dados (COM A CHAVE MESTRA AGORA)
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY! // <- Mudou aqui!
-)
-
-// Nosso acesso ao Mercado Pago
 const client = new MercadoPagoConfig({ accessToken: process.env.MERCADOPAGO_ACCESS_TOKEN! })
 
 export async function POST(request: Request) {
   try {
     const body = await request.json()
-    
+
     // O Mercado Pago manda o ID do pagamento que foi atualizado
     const paymentId = body?.data?.id || body?.id
+    if (!paymentId) return NextResponse.json({ error: 'ID não fornecido' }, { status: 400 })
 
-    if (!paymentId) {
-      return NextResponse.json({ error: 'ID não fornecido' }, { status: 400 })
-    }
+    // Nunca confiamos no aviso: perguntamos o status direto ao Mercado Pago
+    const paymentInfo = await new Payment(client).get({ id: paymentId })
 
-    // 1. Perguntamos direto ao Mercado Pago: "Qual é o status real desse pagamento?"
-    // (Isso evita que hackers mandem webhooks falsos para aprovar pedidos)
-    const paymentAPI = new Payment(client)
-    const paymentInfo = await paymentAPI.get({ id: paymentId })
-
-    // 2. Procuramos esse pagamento no nosso banco
-    const { data: attempt } = await supabase
+    const { data: attempt, error: attemptError } = await supabase
       .from('payment_attempts')
       .select('*')
       .eq('provider_payment_id', paymentId.toString())
-      .single()
+      .maybeSingle()
 
-    if (!attempt) {
-      // Se não achou, responde OK para o Mercado Pago parar de tentar avisar
-      return NextResponse.json({ message: 'Pagamento ignorado' }, { status: 200 })
-    }
+    if (attemptError) throw attemptError
+    // Se não achou, responde OK para o Mercado Pago parar de avisar
+    if (!attempt) return NextResponse.json({ message: 'Pagamento ignorado' }, { status: 200 })
 
-    const novoStatus = paymentInfo.status?.toUpperCase() // Ex: 'APPROVED', 'REJECTED'
+    const novoStatus = paymentInfo.status?.toUpperCase()
 
-    // 3. Atualiza o status da nossa tentativa de pagamento
-    await supabase
+    const { error: updateError } = await supabase
       .from('payment_attempts')
       .update({ status: novoStatus })
       .eq('id', attempt.id)
+    if (updateError) throw updateError
 
-    // 4. A MÁGICA: Se foi aprovado, atualiza o pedido para PAID e salva o método
     if (novoStatus === 'APPROVED') {
-      await supabase
+      if (Number(paymentInfo.transaction_amount) < Number(attempt.amount)) {
+        console.error(`Pagamento ${paymentId} com valor menor que o do pedido`)
+        return NextResponse.json({ message: 'Valor divergente' }, { status: 200 })
+      }
+
+      // O mesmo aviso pode chegar várias vezes. Só quem AINDA espera pagamento vira PAID,
+      // então um pedido em preparo ou entregue não volta atrás.
+      // EXPIRED entra porque o cliente pode pagar o PIX depois dos 15 minutos.
+      const { data: alterados, error: orderError } = await supabase
         .from('orders')
-        .update({ 
-          status: 'PAID',
-          payment_method: attempt.method // Vai salvar 'PIX' ou 'CREDIT_CARD' automaticamente
-        })
+        .update({ status: 'PAID', payment_method: attempt.method })
         .eq('id', attempt.order_id)
+        .in('status', [...AGUARDANDO_PAGAMENTO, 'EXPIRED'])
+        .select('id')
+      if (orderError) throw orderError
+      if (!alterados?.length) console.warn(`Pagamento ${paymentId} aprovado, pedido ${attempt.order_id} não alterado`)
     }
 
-    // Responde OK (200) para o Mercado Pago
     return NextResponse.json({ success: true }, { status: 200 })
-
   } catch (error) {
     console.error('Erro no webhook:', error)
+    // Erro 500 faz o Mercado Pago tentar de novo mais tarde
     return NextResponse.json({ error: 'Erro interno' }, { status: 500 })
   }
 }
