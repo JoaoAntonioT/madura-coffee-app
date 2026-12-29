@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+/* Identidade da Madura, a mesma do site principal */
+@theme {
+  --color-yellow: #FFB905;
+  --color-red: #970E0F;
+  --color-green: #395A08;
+  --color-espresso: #1A0A00;
+  --color-cacau: #3B1A08;
+  --color-cream: #F5EDD8;
+  --color-paper: #FFFDF7;
+  --color-medium-brown: #6B4226;
+  --color-custom-gray: #7A5C3E;
+  --color-custom-border: #6B4226;
+
+  --color-amber-50: #FBF6E9;
+  --color-amber-100: #F5EDD8;
+  --color-amber-200: #EFDFB0;
+  --color-amber-700: #8A5A00;
+  --color-amber-800: #6B4226;
+  --color-amber-900: #3B1A08;
+  --color-gray-50: #FAF6EC;
+  --color-gray-100: #F2EBDB;
+  --color-gray-200: #E6DCC6;
+}
+
+@theme inline {
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-barlow);
+}
+
+body {
+  background: var(--color-gray-50);
+  color: var(--color-espresso);
+}
+
+html {
+  scroll-behavior: smooth;
+}

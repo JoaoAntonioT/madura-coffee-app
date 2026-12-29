@@ -1,6 +1,6 @@
 'use server'
 
-import { supabaseAdmin as supabase } from '../../lib/supabaseAdmin'
+import { supabaseAdmin as supabase } from '@/lib/supabaseAdmin'
 
 // O navegador só diz O QUE quer. Preço, nome do produto e total vêm do banco.
 type ItemPedido = { productId: string; quantity: number; observation: string }

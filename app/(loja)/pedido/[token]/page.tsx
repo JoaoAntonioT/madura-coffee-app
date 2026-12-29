@@ -1,8 +1,10 @@
 'use client'
 
+import BrandHeader from '@/components/loja/BrandHeader'
+
 import { useEffect, useState, use } from 'react'
 import { useRouter } from 'next/navigation'
-import { supabase } from '../../../lib/supabase'
+import { supabase } from '@/lib/supabase'
 import { Copy, Check, QrCode, CreditCard, Store } from 'lucide-react'
 import { buscarPedido, posicaoNaFila } from '../actions'
 import { initMercadoPago, Payment } from '@mercadopago/sdk-react'
@@ -86,7 +88,7 @@ export default function OrderStatus({ params }: { params: Promise<{ token: strin
   }, [order?.status, order?.created_at]) 
 
   useEffect(() => {
-    if (order?.status === 'DELIVERED') { if (typeof window !== 'undefined' && 'vibrate' in navigator) navigator.vibrate(0); localStorage.removeItem('active_order_token'); window.location.href = '/'; return; }
+    if (order?.status === 'DELIVERED') { if (typeof window !== 'undefined' && 'vibrate' in navigator) navigator.vibrate(0); localStorage.removeItem('active_order_token'); window.location.href = '/cardapio'; return; }
     if (order?.status !== 'READY') return
 
     if (typeof window !== 'undefined' && 'vibrate' in navigator) {
@@ -202,12 +204,12 @@ export default function OrderStatus({ params }: { params: Promise<{ token: strin
         navigator.vibrate(0)
       }
       localStorage.removeItem('active_order_token')
-      router.replace('/')
-      window.location.replace('/')
+      router.replace('/cardapio')
+      window.location.replace('/cardapio')
     }
 
     return (
-      <div className="fixed inset-0 z-50 bg-green-700 text-white flex flex-col items-center justify-center p-6 animate-in zoom-in duration-300">
+      <div className="fixed inset-0 z-50 bg-green text-white flex flex-col items-center justify-center p-6 animate-in zoom-in duration-300">
         <button
           type="button"
           onClick={handleFechar}
@@ -239,10 +241,12 @@ export default function OrderStatus({ params }: { params: Promise<{ token: strin
   }
 
   return (
-    <main className="min-h-screen bg-gray-50 flex flex-col items-center justify-start p-4 pt-8 pb-24">
+    <main className="min-h-screen pb-24">
+      <BrandHeader voltar="/cardapio" />
+      <div className="flex flex-col items-center p-4 pt-6">
       
       <div className="bg-white p-6 rounded-2xl shadow-sm text-center max-w-md w-full border-t border-amber-900 mb-4 relative">
-        <button type="button" onClick={() => { router.replace('/'); window.location.replace('/') }} className="absolute top-4 right-4 text-custom-gray hover:text-amber-900 text-xs font-bold border border-gray-200 rounded-full px-3 py-1 cursor-pointer">Fechar</button>
+        <button type="button" onClick={() => { router.replace('/cardapio'); window.location.replace('/cardapio') }} className="absolute top-4 right-4 text-custom-gray hover:text-amber-900 text-xs font-bold border border-gray-200 rounded-full px-3 py-1 cursor-pointer">Fechar</button>
         <h1 className="text-sm font-bold text-custom-gray uppercase tracking-widest mb-1">Pedido #{order.short_id}</h1>
         <h2 className="text-xl font-black text-amber-900 mb-2">Olá, {order.customer_name}!</h2>
         
@@ -403,7 +407,7 @@ export default function OrderStatus({ params }: { params: Promise<{ token: strin
               <div className={`flex items-center justify-center w-10 h-10 rounded-full border-white border-4 shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10 ${order.status === 'IN_PRODUCTION' ? 'bg-blue-500 text-white animate-pulse' : 'bg-gray-200 text-custom-gray'}`}>
                 {order.status === 'IN_PRODUCTION' ? '☕' : <Store size={16} />}
               </div>
-              <div className={`w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] p-4 rounded-xl border shadow-sm ${order.status === 'IN_PRODUCTION' ? 'bg-blue-50 border-b border-custom-border/20lue-100' : 'bg-white border-custom-border/10'}`}>
+              <div className={`w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] p-4 rounded-xl border shadow-sm ${order.status === 'IN_PRODUCTION' ? 'bg-blue-50 border-blue-100' : 'bg-white border-custom-border/10'}`}>
                 <h4 className={`font-bold ${order.status === 'IN_PRODUCTION' ? 'text-blue-800' : 'text-custom-gray'}`}>Barista começou seu pedido</h4>
                 {order.status === 'IN_PRODUCTION' && (
                   <p className="text-sm text-blue-600 mt-1">Em breve será chamado.</p>
@@ -414,6 +418,7 @@ export default function OrderStatus({ params }: { params: Promise<{ token: strin
           </div>
         </div>
       )}
+      </div>
     </main>
   )
 }

@@ -1,6 +1,6 @@
 'use server'
 
-import { supabaseAdmin as supabase } from '../../lib/supabaseAdmin'
+import { supabaseAdmin as supabase } from '@/lib/supabaseAdmin'
 
 // O cliente não lê mais a tabela de pedidos. Ele apresenta o token do pedido
 // (um código impossível de adivinhar) e o servidor devolve só aquele pedido.

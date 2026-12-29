@@ -1,9 +1,10 @@
 'use client'
 
+import BrandHeader from '@/components/loja/BrandHeader'
 import { useEffect, useState, useCallback } from 'react'
 import { buscarPedidos } from '../pedido/actions'
 import Link from 'next/link'
-import { ChevronLeft, Coffee, Clock, CheckCircle, AlertCircle, ArrowRight, ShoppingBag } from 'lucide-react'
+import { Coffee, Clock, CheckCircle, AlertCircle, ArrowRight, ShoppingBag } from 'lucide-react'
 
 type OrderItem = {
   id: string
@@ -103,12 +104,7 @@ export default function MeusPedidos() {
 
   return (
     <main className="min-h-screen bg-gray-50 pb-24">
-      <header className="bg-[#3E2723] text-white p-4 sticky top-0 z-10 shadow-md flex items-center gap-3">
-        <Link href="/" className="p-2 -ml-2 text-white hover:bg-white/10 rounded-full transition">
-          <ChevronLeft size={24} />
-        </Link>
-        <h1 className="text-xl font-black tracking-wide">Meus Pedidos</h1>
-      </header>
+      <BrandHeader voltar="/cardapio" titulo="Meus pedidos" />
 
       <div className="max-w-md mx-auto p-4 space-y-8">
         {loading ? (
@@ -117,16 +113,16 @@ export default function MeusPedidos() {
           </div>
         ) : orders.length === 0 ? (
           <div className="bg-white p-8 rounded-2xl shadow-sm text-center space-y-4 border border-custom-border/10 mt-6">
-            <div className="w-14 h-14 bg-amber-100 text-[#3E2723] rounded-full flex items-center justify-center mx-auto">
+            <div className="w-14 h-14 bg-amber-100 text-[#1A0A00] rounded-full flex items-center justify-center mx-auto">
               <ShoppingBag size={26} />
             </div>
-            <h2 className="text-lg font-black text-[#3E2723]">Você ainda não fez pedidos</h2>
+            <h2 className="text-lg font-black text-[#1A0A00]">Você ainda não fez pedidos</h2>
             <p className="text-sm text-custom-gray">
               Seus pedidos feitos neste aparelho aparecerão aqui para você acompanhar.
             </p>
             <Link
-              href="/"
-              className="inline-block bg-[#3E2723] text-white font-bold px-6 py-3 rounded-xl hover:bg-[#4E342E] transition"
+              href="/cardapio"
+              className="inline-block bg-[#1A0A00] text-white font-bold px-6 py-3 rounded-xl hover:bg-[#3B1A08] transition"
             >
               Ver Cardápio
             </Link>
@@ -135,7 +131,7 @@ export default function MeusPedidos() {
           <>
             {/* SEÇÃO 1: PEDIDOS EM ANDAMENTO */}
             <section className="space-y-4">
-              <h2 className="text-lg font-black text-[#3E2723] flex items-center gap-2 border-b border-[#3E2723]/20 pb-2">
+              <h2 className="text-lg font-black text-[#1A0A00] flex items-center gap-2 border-b border-[#1A0A00]/20 pb-2">
                 <Clock size={20} /> Em Andamento ({activeOrders.length})
               </h2>
 
@@ -148,7 +144,7 @@ export default function MeusPedidos() {
                   <div
                     key={order.id}
                     className={`bg-white p-5 rounded-2xl shadow-sm border-l-4 space-y-3 ${
-                      order.status === 'READY' ? 'border-green-700 ring-2 ring-green-600/20' : 'border-[#3E2723]'
+                      order.status === 'READY' ? 'border-green-700 ring-2 ring-green-600/20' : 'border-[#1A0A00]'
                     }`}
                   >
                     <div className="flex justify-between items-start gap-2">
@@ -156,14 +152,14 @@ export default function MeusPedidos() {
                         <span className="text-xs font-bold text-custom-gray block">
                           {formatDateTime(order.created_at)}
                         </span>
-                        <h3 className="text-2xl font-black text-[#3E2723]">Pedido #{order.short_id}</h3>
+                        <h3 className="text-2xl font-black text-[#1A0A00]">Pedido #{order.short_id}</h3>
                       </div>
                       {getStatusBadge(order.status)}
                     </div>
 
                     <ul className="bg-gray-50 p-3 rounded-xl space-y-1.5 text-sm">
                       {order.order_items?.map(item => (
-                        <li key={item.id} className="text-[#3E2723] font-bold flex flex-col">
+                        <li key={item.id} className="text-[#1A0A00] font-bold flex flex-col">
                           <span>
                             <span className="text-amber-700">{item.quantity}x</span> {item.product_name}
                           </span>
@@ -177,12 +173,12 @@ export default function MeusPedidos() {
                     </ul>
 
                     <div className="flex justify-between items-center pt-2 border-t border-gray-100">
-                      <span className="font-black text-lg text-[#3E2723]">
+                      <span className="font-black text-lg text-[#1A0A00]">
                         {formatPrice(order.total_amount)}
                       </span>
                       <Link
                         href={`/pedido/${order.token}`}
-                        className="bg-[#3E2723] text-white px-4 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 hover:bg-[#4E342E] transition"
+                        className="bg-[#1A0A00] text-white px-4 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 hover:bg-[#3B1A08] transition"
                       >
                         Acompanhar <ArrowRight size={16} />
                       </Link>
@@ -194,7 +190,7 @@ export default function MeusPedidos() {
 
             {/* SEÇÃO 2: HISTÓRICO DE PEDIDOS ANTERIORES */}
             <section className="space-y-4">
-              <h2 className="text-lg font-black text-[#3E2723] flex items-center gap-2 border-b border-[#3E2723]/20 pb-2">
+              <h2 className="text-lg font-black text-[#1A0A00] flex items-center gap-2 border-b border-[#1A0A00]/20 pb-2">
                 <CheckCircle size={20} /> Já Realizados ({pastOrders.length})
               </h2>
 
@@ -213,7 +209,7 @@ export default function MeusPedidos() {
                         <span className="text-xs font-bold text-custom-gray block">
                           {formatDateTime(order.created_at)}
                         </span>
-                        <h3 className="text-lg font-black text-[#3E2723]">Pedido #{order.short_id}</h3>
+                        <h3 className="text-lg font-black text-[#1A0A00]">Pedido #{order.short_id}</h3>
                       </div>
                       {getStatusBadge(order.status)}
                     </div>
@@ -235,7 +231,7 @@ export default function MeusPedidos() {
 
                     <div className="flex justify-between items-center pt-1 text-sm">
                       <span className="text-custom-gray font-medium">Total do pedido</span>
-                      <span className="font-black text-[#3E2723]">{formatPrice(order.total_amount)}</span>
+                      <span className="font-black text-[#1A0A00]">{formatPrice(order.total_amount)}</span>
                     </div>
                   </div>
                 ))

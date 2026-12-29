@@ -1,8 +1,9 @@
 'use client'
 
 import { useEffect, useState, useTransition, useCallback } from 'react'
+import { Stripe } from '@/components/loja/BrandHeader'
 import { useRouter } from 'next/navigation'
-import { supabase } from '../../lib/supabase'
+import { supabase } from '@/lib/supabase'
 import { Lock, Coffee, Users, LogOut, CheckCircle, Store, DollarSign, Loader2, UserPlus, LayoutDashboard, Package, Plus, Trash2, Search, Clock, X, Banknote, CreditCard, Ban, Check, History, Download, RotateCcw, AlertTriangle, ClipboardList, Settings } from 'lucide-react'
 import { meuPerfil, listarEquipe, cadastrarMembro, confirmarPagamento, marcarPronto, atualizarReceitaProduto, assumirPedido, limparPedidosExpirados, cancelarPedido, marcarComoEntregue, reativarPedido, reembolsarPedido, salvarInsumoEstoque, registrarEntradaEstoque, excluirInsumoEstoque, adicionarCategoria, editarCategoria, moverCategoria, excluirCategoria, salvarProduto, toggleProdutoDisponivel, excluirProduto, atualizarMetodosPagamento } from './actions'
 
@@ -511,11 +512,11 @@ export default function Balcao() {
   // ==========================================
   if (!user) {
     return (
-      <div className="min-h-screen bg-[#3E2723] flex flex-col gap-4 items-center justify-center p-4 text-white text-center">
+      <div className="min-h-screen bg-[#1A0A00] flex flex-col gap-4 items-center justify-center p-4 text-white text-center">
         {semAcesso ? (
           <>
             <p className="font-bold">Esta conta não tem acesso ao balcão.</p>
-            <button onClick={handleLogout} className="bg-white text-[#3E2723] font-bold px-6 py-3 rounded-xl">Entrar com outra conta</button>
+            <button onClick={handleLogout} className="bg-white text-[#1A0A00] font-bold px-6 py-3 rounded-xl">Entrar com outra conta</button>
           </>
         ) : (
           <Loader2 className="w-8 h-8 animate-spin" />
@@ -542,33 +543,36 @@ export default function Balcao() {
   // ==========================================
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
-      <header className="bg-[#3E2723] text-white p-4 shadow-md flex justify-between items-center sticky top-0 z-10">
+      <header className="sticky top-0 z-10 bg-black text-white">
+        <div className="flex items-center justify-between p-4">
         <div>
           <h1 className="font-black text-lg flex items-center gap-2">
-            <Store size={20} /> Operação Madura
+            <Store size={20} className="text-yellow" /> <span className="font-display text-2xl uppercase tracking-wide">Operação Madura</span>
           </h1>
           <p className="text-amber-200 text-sm font-medium flex items-center gap-2">
-            {user.name} <span className="bg-[#4E342E] px-2 py-0.5 rounded text-xs">{user.role}</span>
+            {user.name} <span className="bg-[#3B1A08] px-2 py-0.5 rounded text-xs">{user.role}</span>
           </p>
         </div>
-        <button onClick={handleLogout} className="p-2 bg-[#4E342E] rounded-lg hover:bg-amber-700 transition"><LogOut size={20} /></button>
+        <button onClick={handleLogout} className="p-2 bg-[#3B1A08] rounded-lg hover:bg-amber-700 transition"><LogOut size={20} /></button>
+        </div>
+        <Stripe />
       </header>
 
       <div className="bg-white border-b border-custom-border/20 flex px-2 overflow-x-auto">
-        <button onClick={() => setActiveTab('ATENDIMENTO')} className={`py-4 px-4 font-bold flex items-center gap-2 border-b border-custom-border/20-2 transition-colors whitespace-nowrap ${activeTab === 'ATENDIMENTO' ? 'border-[#3E2723] text-[#3E2723]' : 'border-t border-custom-border/20ransparent text-custom-gray'}`}><LayoutDashboard size={20} /> Visão de Atendimento</button>
+        <button onClick={() => setActiveTab('ATENDIMENTO')} className={`py-4 px-4 font-bold flex items-center gap-2 border-b-2 transition-colors whitespace-nowrap ${activeTab === 'ATENDIMENTO' ? 'border-[#1A0A00] text-[#1A0A00]' : 'border-transparent text-custom-gray'}`}><LayoutDashboard size={20} /> Visão de Atendimento</button>
         {(user.role === 'ADMIN' || user.role === 'VENDEDOR') && (
-          <button onClick={() => setActiveTab('CAIXA')} className={`py-4 px-4 font-bold flex items-center gap-2 border-b border-custom-border/20-2 transition-colors whitespace-nowrap ${activeTab === 'CAIXA' ? 'border-[#3E2723] text-[#3E2723]' : 'border-t border-custom-border/20ransparent text-custom-gray'}`}><DollarSign size={20} /> Caixa Rápido</button>
+          <button onClick={() => setActiveTab('CAIXA')} className={`py-4 px-4 font-bold flex items-center gap-2 border-b-2 transition-colors whitespace-nowrap ${activeTab === 'CAIXA' ? 'border-[#1A0A00] text-[#1A0A00]' : 'border-transparent text-custom-gray'}`}><DollarSign size={20} /> Caixa Rápido</button>
         )}
         {(user.role === 'ADMIN' || user.role === 'BARISTA') && (
-          <button onClick={() => setActiveTab('PREPARO')} className={`py-4 px-4 font-bold flex items-center gap-2 border-b border-custom-border/20-2 transition-colors whitespace-nowrap ${activeTab === 'PREPARO' ? 'border-[#3E2723] text-[#3E2723]' : 'border-t border-custom-border/20ransparent text-custom-gray'}`}><Coffee size={20} /> Fila de Preparo</button>
+          <button onClick={() => setActiveTab('PREPARO')} className={`py-4 px-4 font-bold flex items-center gap-2 border-b-2 transition-colors whitespace-nowrap ${activeTab === 'PREPARO' ? 'border-[#1A0A00] text-[#1A0A00]' : 'border-transparent text-custom-gray'}`}><Coffee size={20} /> Fila de Preparo</button>
         )}
         {user.role === 'ADMIN' && (
           <>
-            <button onClick={() => setActiveTab('PRODUTOS')} className={`py-4 px-4 font-bold flex items-center gap-2 border-b border-custom-border/20-2 transition-colors whitespace-nowrap ${activeTab === 'PRODUTOS' ? 'border-[#3E2723] text-[#3E2723]' : 'border-t border-custom-border/20ransparent text-custom-gray'}`}><Package size={20} /> Produtos & Receitas</button>
-            <button onClick={() => setActiveTab('EQUIPE')} className={`py-4 px-4 font-bold flex items-center gap-2 border-b border-custom-border/20-2 transition-colors whitespace-nowrap ${activeTab === 'EQUIPE' ? 'border-[#3E2723] text-[#3E2723]' : 'border-t border-custom-border/20ransparent text-custom-gray'}`}><Users size={20} /> Equipe</button>
-            <button onClick={() => setActiveTab('HISTORICO')} className={`py-4 px-4 font-bold flex items-center gap-2 border-b border-custom-border/20-2 transition-colors whitespace-nowrap ${activeTab === 'HISTORICO' ? 'border-[#3E2723] text-[#3E2723]' : 'border-t border-custom-border/20ransparent text-custom-gray'}`}><History size={20} /> Histórico</button>
-            <button onClick={() => setActiveTab('ESTOQUE')} className={`py-4 px-4 font-bold flex items-center gap-2 border-b border-custom-border/20-2 transition-colors whitespace-nowrap ${activeTab === 'ESTOQUE' ? 'border-[#3E2723] text-[#3E2723]' : 'border-t border-custom-border/20ransparent text-custom-gray'}`}><ClipboardList size={20} /> Estoque</button>
-            <button onClick={() => setActiveTab('CONFIG')} className={`py-4 px-4 font-bold flex items-center gap-2 border-b border-custom-border/20-2 transition-colors whitespace-nowrap ${activeTab === 'CONFIG' ? 'border-[#3E2723] text-[#3E2723]' : 'border-t border-custom-border/20ransparent text-custom-gray'}`}><Settings size={20} /> Ajustes</button>
+            <button onClick={() => setActiveTab('PRODUTOS')} className={`py-4 px-4 font-bold flex items-center gap-2 border-b-2 transition-colors whitespace-nowrap ${activeTab === 'PRODUTOS' ? 'border-[#1A0A00] text-[#1A0A00]' : 'border-transparent text-custom-gray'}`}><Package size={20} /> Produtos & Receitas</button>
+            <button onClick={() => setActiveTab('EQUIPE')} className={`py-4 px-4 font-bold flex items-center gap-2 border-b-2 transition-colors whitespace-nowrap ${activeTab === 'EQUIPE' ? 'border-[#1A0A00] text-[#1A0A00]' : 'border-transparent text-custom-gray'}`}><Users size={20} /> Equipe</button>
+            <button onClick={() => setActiveTab('HISTORICO')} className={`py-4 px-4 font-bold flex items-center gap-2 border-b-2 transition-colors whitespace-nowrap ${activeTab === 'HISTORICO' ? 'border-[#1A0A00] text-[#1A0A00]' : 'border-transparent text-custom-gray'}`}><History size={20} /> Histórico</button>
+            <button onClick={() => setActiveTab('ESTOQUE')} className={`py-4 px-4 font-bold flex items-center gap-2 border-b-2 transition-colors whitespace-nowrap ${activeTab === 'ESTOQUE' ? 'border-[#1A0A00] text-[#1A0A00]' : 'border-transparent text-custom-gray'}`}><ClipboardList size={20} /> Estoque</button>
+            <button onClick={() => setActiveTab('CONFIG')} className={`py-4 px-4 font-bold flex items-center gap-2 border-b-2 transition-colors whitespace-nowrap ${activeTab === 'CONFIG' ? 'border-[#1A0A00] text-[#1A0A00]' : 'border-transparent text-custom-gray'}`}><Settings size={20} /> Ajustes</button>
           </>
         )}
       </div>
@@ -587,7 +591,7 @@ export default function Balcao() {
                 placeholder="Buscar por número do pedido (#1047) ou nome do cliente..."
                 value={busca}
                 onChange={(e) => setBusca(e.target.value)}
-                className="block w-full pl-10 pr-3 py-3 border border-custom-border/30 rounded-xl leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-amber-900 focus:border-[#3E2723] sm:text-sm"
+                className="block w-full pl-10 pr-3 py-3 border border-custom-border/30 rounded-xl leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-amber-900 focus:border-[#1A0A00] sm:text-sm"
               />
             </div>
           </div>
@@ -608,7 +612,7 @@ export default function Balcao() {
 
             <div className="space-y-4">
               <h2 className="font-bold text-medium-brown text-lg flex items-center gap-2">
-                <Coffee className="text-[#3E2723]" /> Fila de Preparo ({pedidosEmPreparo.length})
+                <Coffee className="text-[#1A0A00]" /> Fila de Preparo ({pedidosEmPreparo.length})
               </h2>
               {pedidosEmPreparo.map(order => (
                 <OrderPreparoCard key={order.id} order={order} user={user} isPending={isPending} loadingId={loadingId} onAssumir={handleAssumir} onPronto={handleMarcarPronto} onOpenReceita={setReceitaModalOrder} />
@@ -651,19 +655,19 @@ export default function Balcao() {
           <div className="space-y-6 max-w-5xl mx-auto">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-custom-border/20 pb-4">
               <div className="flex items-center gap-2">
-                <Package className="text-[#3E2723]" size={24} />
-                <h2 className="text-xl font-black text-[#3E2723]">Cardápio & Fichas Técnicas</h2>
+                <Package className="text-[#1A0A00]" size={24} />
+                <h2 className="text-xl font-black text-[#1A0A00]">Cardápio & Fichas Técnicas</h2>
               </div>
               <div className="flex bg-gray-100 p-1 rounded-lg">
                 <button 
                   onClick={() => setProdutoSubTab('CARDAPIO')} 
-                  className={`px-4 py-2 rounded-md font-bold text-sm transition-all ${produtoSubTab === 'CARDAPIO' ? 'bg-white text-[#3E2723] shadow-sm' : 'text-custom-gray hover:text-medium-brown'}`}
+                  className={`px-4 py-2 rounded-md font-bold text-sm transition-all ${produtoSubTab === 'CARDAPIO' ? 'bg-white text-[#1A0A00] shadow-sm' : 'text-custom-gray hover:text-medium-brown'}`}
                 >
                   Gestão de Cardápio
                 </button>
                 <button 
                   onClick={() => setProdutoSubTab('FICHAS')} 
-                  className={`px-4 py-2 rounded-md font-bold text-sm transition-all ${produtoSubTab === 'FICHAS' ? 'bg-white text-[#3E2723] shadow-sm' : 'text-custom-gray hover:text-medium-brown'}`}
+                  className={`px-4 py-2 rounded-md font-bold text-sm transition-all ${produtoSubTab === 'FICHAS' ? 'bg-white text-[#1A0A00] shadow-sm' : 'text-custom-gray hover:text-medium-brown'}`}
                 >
                   Fichas Técnicas (Estoque)
                 </button>
@@ -677,10 +681,10 @@ export default function Balcao() {
                 value={buscaProduto}
                 onChange={(e) => setBuscaProduto(e.target.value)}
                 placeholder="Buscar produto pelo nome ou descrição..."
-                className="w-full bg-white border border-custom-border/30 rounded-xl pl-10 pr-10 py-3 text-sm text-[#3E2723] font-medium placeholder:text-custom-gray shadow-sm focus:border-[#3E2723] outline-none"
+                className="w-full bg-white border border-custom-border/30 rounded-xl pl-10 pr-10 py-3 text-sm text-[#1A0A00] font-medium placeholder:text-custom-gray shadow-sm focus:border-[#1A0A00] outline-none"
               />
               {buscaProduto && (
-                <button type="button" onClick={() => setBuscaProduto('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-custom-gray hover:text-[#3E2723] p-1">
+                <button type="button" onClick={() => setBuscaProduto('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-custom-gray hover:text-[#1A0A00] p-1">
                   <X size={16} />
                 </button>
               )}
@@ -712,7 +716,7 @@ export default function Balcao() {
             {produtoSubTab === 'CARDAPIO' && (
               <div className="space-y-6">
                 <div className="flex justify-end">
-                  <button onClick={() => setCategoryModal({name: '', sort_order: categories.length + 1})} className="bg-[#3E2723] text-white px-4 py-2 rounded-lg font-bold flex items-center gap-2 hover:bg-[#4E342E] transition">
+                  <button onClick={() => setCategoryModal({name: '', sort_order: categories.length + 1})} className="bg-[#1A0A00] text-white px-4 py-2 rounded-lg font-bold flex items-center gap-2 hover:bg-[#3B1A08] transition">
                     <Plus size={18} /> Nova Categoria
                   </button>
                 </div>
@@ -745,12 +749,12 @@ export default function Balcao() {
                       <div key={cat.id} className="bg-white rounded-xl shadow-sm border border-custom-border/20 overflow-hidden">
                         <div className="bg-white px-4 py-3 border-b border-custom-border/20 flex justify-between items-center">
                           <div className="flex items-center gap-3">
-                            <h3 className="font-black text-lg text-[#3E2723]">{cat.name}</h3>
-                            <button onClick={() => setCategoryModal(cat)} className="text-custom-gray hover:text-[#3E2723] text-sm font-bold">Editar</button>
+                            <h3 className="font-black text-lg text-[#1A0A00]">{cat.name}</h3>
+                            <button onClick={() => setCategoryModal(cat)} className="text-custom-gray hover:text-[#1A0A00] text-sm font-bold">Editar</button>
                           </div>
                           <div className="flex items-center gap-2">
-                            <button disabled={index === 0} onClick={() => handleMoverCategoria(cat.id, cat.sort_order, 'up')} className="p-1 text-custom-gray hover:text-[#3E2723] disabled:opacity-30">⬆️</button>
-                            <button disabled={index === categories.length - 1} onClick={() => handleMoverCategoria(cat.id, cat.sort_order, 'down')} className="p-1 text-custom-gray hover:text-[#3E2723] disabled:opacity-30">⬇️</button>
+                            <button disabled={index === 0} onClick={() => handleMoverCategoria(cat.id, cat.sort_order, 'up')} className="p-1 text-custom-gray hover:text-[#1A0A00] disabled:opacity-30">⬆️</button>
+                            <button disabled={index === categories.length - 1} onClick={() => handleMoverCategoria(cat.id, cat.sort_order, 'down')} className="p-1 text-custom-gray hover:text-[#1A0A00] disabled:opacity-30">⬇️</button>
                             <button onClick={() => handleExcluirCategoria(cat.id)} className="p-1 text-red hover:text-red"><Trash2 size={16} /></button>
                           </div>
                         </div>
@@ -761,11 +765,11 @@ export default function Balcao() {
                                 <div className="flex-1">
                                   <div className="flex justify-between items-start">
                                     <div>
-                                      <p className="font-bold text-[#3E2723]">{prod.name}</p>
+                                      <p className="font-bold text-[#1A0A00]">{prod.name}</p>
                                       <p className="text-sm text-custom-gray mt-1 line-clamp-2 max-w-lg">{prod.description}</p>
                                     </div>
                                     <div className="text-right ml-4">
-                                      <p className="font-black text-[#3E2723]">R$ {prod.price?.toFixed(2)}</p>
+                                      <p className="font-black text-[#1A0A00]">R$ {prod.price?.toFixed(2)}</p>
                                     </div>
                                   </div>
                                 </div>
@@ -776,13 +780,13 @@ export default function Balcao() {
                                       {prod.is_available ? 'Ativo' : 'Esgotado'}
                                     </span>
                                   </label>
-                                  <button onClick={() => setProdutoModal(prod)} className="text-custom-gray hover:text-[#3E2723] font-bold text-sm bg-gray-100 px-3 py-1 rounded">Editar</button>
+                                  <button onClick={() => setProdutoModal(prod)} className="text-custom-gray hover:text-[#1A0A00] font-bold text-sm bg-gray-100 px-3 py-1 rounded">Editar</button>
                                 </div>
                               </div>
                             ))}
                             {catProducts.length === 0 && <p className="text-sm text-custom-gray italic">Nenhum produto nesta categoria.</p>}
                           </div>
-                          <button onClick={() => setProdutoModal({name: '', description: '', price: 0, category_id: cat.id})} className="mt-4 text-[#3E2723] font-bold text-sm flex items-center gap-1 hover:underline">
+                          <button onClick={() => setProdutoModal({name: '', description: '', price: 0, category_id: cat.id})} className="mt-4 text-[#1A0A00] font-bold text-sm flex items-center gap-1 hover:underline">
                             <Plus size={16} /> Adicionar Produto em {cat.name}
                           </button>
                         </div>
@@ -800,8 +804,8 @@ export default function Balcao() {
           <div className="bg-white p-3 sm:p-6 rounded-xl shadow-sm border max-w-5xl mx-auto overflow-hidden">
             <div className="flex flex-wrap justify-between items-center gap-2 mb-4 sm:mb-6 border-b border-custom-border/20 pb-3 sm:pb-4">
               <div className="flex items-center gap-2">
-                <History className="text-[#3E2723]" size={24} />
-                <h2 className="text-xl font-black text-[#3E2723]">Histórico de Hoje</h2>
+                <History className="text-[#1A0A00]" size={24} />
+                <h2 className="text-xl font-black text-[#1A0A00]">Histórico de Hoje</h2>
               </div>
               <div className="flex gap-2">
                 <select 
@@ -846,7 +850,7 @@ export default function Balcao() {
                       .filter(order => historicoFilter === 'ALL' || order.status === historicoFilter)
                       .map(order => (
                       <tr key={order.id} onClick={() => setDetailModalOrder(order)} className="border-b border-custom-border/20 border-custom-border/10 hover:bg-white transition cursor-pointer">
-                        <td className="p-2 sm:p-3 font-bold text-[#3E2723] text-xs sm:text-sm">#{order.short_id}</td>
+                        <td className="p-2 sm:p-3 font-bold text-[#1A0A00] text-xs sm:text-sm">#{order.short_id}</td>
                         <td className="p-2 sm:p-3 text-medium-brown font-medium text-xs sm:text-sm">{order.customer_name}</td>
                         <td className="p-2 sm:p-3 text-custom-gray text-sm hidden sm:table-cell">{new Date(order.created_at).toLocaleTimeString('pt-BR')}</td>
                         <td className="p-3">
@@ -854,13 +858,13 @@ export default function Balcao() {
                             order.status === 'DELIVERED' ? 'bg-green text-green' :
                             order.status === 'CANCELLED' ? 'bg-red text-red' :
                             order.status === 'REFUNDED' ? 'bg-orange-100 text-orange-800' :
-                            'bg-gray-100 text-[#3E2723]'
+                            'bg-gray-100 text-[#1A0A00]'
                           }`}>
                             {order.status === 'DELIVERED' ? 'ENTREGUE' : order.status === 'CANCELLED' ? 'CANCELADO' : order.status === 'REFUNDED' ? 'REEMBOLSADO' : 'EXPIRADO'}
                           </span>
                         </td>
                         <td className="p-2 sm:p-3 text-custom-gray text-sm hidden sm:table-cell">{order.payment_method || '-'}</td>
-                        <td className="p-2 sm:p-3 font-black text-[#3E2723] text-xs sm:text-sm whitespace-nowrap">R$ {order.total_amount.toFixed(2)}</td>
+                        <td className="p-2 sm:p-3 font-black text-[#1A0A00] text-xs sm:text-sm whitespace-nowrap">R$ {order.total_amount.toFixed(2)}</td>
                       </tr>
                     ))
                   )}
@@ -875,12 +879,12 @@ export default function Balcao() {
           <div className="bg-white p-3 sm:p-6 rounded-xl shadow-sm border max-w-5xl mx-auto overflow-hidden">
             <div className="flex flex-wrap justify-between items-center gap-2 mb-4 sm:mb-6 border-b border-custom-border/20 pb-3 sm:pb-4">
               <div className="flex items-center gap-2">
-                <ClipboardList className="text-[#3E2723]" size={24} />
-                <h2 className="text-xl font-black text-[#3E2723]">Estoque de Insumos</h2>
+                <ClipboardList className="text-[#1A0A00]" size={24} />
+                <h2 className="text-xl font-black text-[#1A0A00]">Estoque de Insumos</h2>
               </div>
               <button 
                 onClick={() => setEntradaModal({ name: '', packagesCount: 1, packageSize: 1, packageUnit: 'g', totalCost: 0, purchaseDate: new Date().toISOString().split('T')[0] })}
-                className="bg-[#3E2723] text-white px-4 py-2 rounded-lg font-bold hover:bg-[#4E342E] transition flex items-center gap-2"
+                className="bg-[#1A0A00] text-white px-4 py-2 rounded-lg font-bold hover:bg-[#3B1A08] transition flex items-center gap-2"
               >
                 <Plus size={18} /> Adicionar Insumo
               </button>
@@ -907,8 +911,8 @@ export default function Balcao() {
                   ) : (
                     estoque.map(item => (
                       <tr key={item.id} onClick={() => { const bQty = item.unit === 'kg' ? Number(item.quantity) * 1000 : item.unit === 'L' ? Number(item.quantity) * 1000 : Number(item.quantity); const bUnit = ['kg', 'g'].includes(item.unit) ? 'g' : ['L', 'ml'].includes(item.unit) ? 'ml' : 'un'; setInsumoModal({ ...item, quantity: bQty, unit: bUnit }); }} className="border-b border-custom-border/20 border-custom-border/10 hover:bg-amber-50/40 transition cursor-pointer" title="Clique para editar este insumo">
-                        <td className="p-2 sm:p-3 font-bold text-[#3E2723] text-xs sm:text-sm break-words">{item.name}</td>
-                        <td className="p-2 sm:p-3 font-black text-base sm:text-xl text-[#3E2723] text-center">{item.unit === 'kg' ? Number(item.quantity) * 1000 : item.unit === 'L' ? Number(item.quantity) * 1000 : item.quantity}</td>
+                        <td className="p-2 sm:p-3 font-bold text-[#1A0A00] text-xs sm:text-sm break-words">{item.name}</td>
+                        <td className="p-2 sm:p-3 font-black text-base sm:text-xl text-[#1A0A00] text-center">{item.unit === 'kg' ? Number(item.quantity) * 1000 : item.unit === 'L' ? Number(item.quantity) * 1000 : item.quantity}</td>
                         <td className="p-2 sm:p-3 text-custom-gray font-bold text-xs sm:text-sm">{['kg', 'g'].includes(item.unit) ? 'g' : ['L', 'ml'].includes(item.unit) ? 'ml' : 'un'}</td>
                         <td className="p-3">
                           {item.quantity <= 0 ? (
@@ -931,31 +935,31 @@ export default function Balcao() {
         {activeTab === 'EQUIPE' && (
           <div className="bg-white p-6 rounded-xl shadow-sm max-w-md mx-auto border">
             <div className="flex items-center gap-2 mb-6 border-b border-custom-border/20 pb-4">
-              <UserPlus className="text-[#3E2723]" size={24} />
-              <h2 className="text-xl font-black text-[#3E2723]">Cadastrar Operador</h2>
+              <UserPlus className="text-[#1A0A00]" size={24} />
+              <h2 className="text-xl font-black text-[#1A0A00]">Cadastrar Operador</h2>
             </div>
             <form onSubmit={handleCadastro} className="space-y-4">
               <div>
                 <label className="block text-sm font-bold text-medium-brown mb-1">Nome Completo</label>
-                <input name="name" type="text" required className="w-full p-3 border-2 border-custom-border/20 rounded-lg focus:border-[#3E2723]" placeholder="Ex: Maria Vendedora"/>
+                <input name="name" type="text" required className="w-full p-3 border-2 border-custom-border/20 rounded-lg focus:border-[#1A0A00]" placeholder="Ex: Maria Vendedora"/>
               </div>
               <div>
                 <label className="block text-sm font-bold text-medium-brown mb-1">E-mail</label>
-                <input name="email" type="email" required autoComplete="off" className="w-full p-3 border-2 border-custom-border/20 rounded-lg focus:border-[#3E2723]" placeholder="pessoa@email.com"/>
+                <input name="email" type="email" required autoComplete="off" className="w-full p-3 border-2 border-custom-border/20 rounded-lg focus:border-[#1A0A00]" placeholder="pessoa@email.com"/>
               </div>
               <div>
                 <label className="block text-sm font-bold text-medium-brown mb-1">Senha inicial (mínimo 8 caracteres)</label>
-                <input name="password" type="password" required minLength={8} autoComplete="new-password" className="w-full p-3 border-2 border-custom-border/20 rounded-lg focus:border-[#3E2723]"/>
+                <input name="password" type="password" required minLength={8} autoComplete="new-password" className="w-full p-3 border-2 border-custom-border/20 rounded-lg focus:border-[#1A0A00]"/>
               </div>
               <div>
                 <label className="block text-sm font-bold text-medium-brown mb-1">Cargo / Permissão</label>
-                <select name="role" required className="w-full p-3 border-2 border-custom-border/20 rounded-lg focus:border-[#3E2723] bg-white">
+                <select name="role" required className="w-full p-3 border-2 border-custom-border/20 rounded-lg focus:border-[#1A0A00] bg-white">
                   <option value="BARISTA">Barista (Fila de Preparo)</option>
                   <option value="VENDEDOR">Vendedor (Cobranças)</option>
                   <option value="ADMIN">Administrador (Acesso Total)</option>
                 </select>
               </div>
-              <button type="submit" disabled={isPending} className="w-full bg-[#3E2723] text-white font-black py-4 rounded-lg flex items-center justify-center gap-2 mt-4 hover:bg-[#4E342E] transition-colors disabled:opacity-50">
+              <button type="submit" disabled={isPending} className="w-full bg-[#1A0A00] text-white font-black py-4 rounded-lg flex items-center justify-center gap-2 mt-4 hover:bg-[#3B1A08] transition-colors disabled:opacity-50">
                 {isPending ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Cadastrar Membro'}
               </button>
             </form>
@@ -970,7 +974,7 @@ export default function Balcao() {
             <div className="bg-white w-full max-w-md rounded-2xl p-6 shadow-xl relative animate-in zoom-in-95">
               <button onClick={() => setCheckoutModalOrder(null)} className="absolute top-4 right-4 text-custom-gray hover:text-medium-brown"><X size={24} /></button>
               
-              <h3 className="font-black text-2xl text-[#3E2723] mb-1">#{checkoutModalOrder.short_id}</h3>
+              <h3 className="font-black text-2xl text-[#1A0A00] mb-1">#{checkoutModalOrder.short_id}</h3>
               <p className="text-medium-brown font-medium mb-4">{checkoutModalOrder.customer_name}</p>
 
               <div className="bg-white p-4 rounded-lg border border-custom-border/10 space-y-2 mb-4">
@@ -991,7 +995,7 @@ export default function Balcao() {
 
               <div className="flex flex-wrap justify-between items-center gap-2 mb-4 sm:mb-6 border-b border-custom-border/20 pb-3 sm:pb-4">
                 <span className="font-bold text-custom-gray">TOTAL A COBRAR</span>
-                <span className="text-2xl font-black text-[#3E2723]">R$ {checkoutModalOrder.total_amount.toFixed(2)}</span>
+                <span className="text-2xl font-black text-[#1A0A00]">R$ {checkoutModalOrder.total_amount.toFixed(2)}</span>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
@@ -1021,7 +1025,7 @@ export default function Balcao() {
           <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
             <div className="bg-white w-full max-w-sm rounded-2xl p-6 shadow-xl text-center animate-in zoom-in-95">
               <div className="w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-4"><Ban size={32} /></div>
-              <h3 className="font-black text-xl text-[#3E2723] mb-2">Cancelar Pedido #{cancelModalOrder.short_id}?</h3>
+              <h3 className="font-black text-xl text-[#1A0A00] mb-2">Cancelar Pedido #{cancelModalOrder.short_id}?</h3>
               <p className="text-sm text-custom-gray mb-6">O pedido de {cancelModalOrder.customer_name} será arquivado e não aparecerá mais na fila.</p>
               
               <div className="grid grid-cols-2 gap-3">
@@ -1048,7 +1052,7 @@ export default function Balcao() {
 
                 <div className="border-b border-custom-border/20 pb-3 mb-4 pr-8">
                   <div className="flex items-center gap-3 flex-wrap">
-                    <h3 className="font-black text-2xl text-[#3E2723]">Pedido #{activeOrder.short_id}</h3>
+                    <h3 className="font-black text-2xl text-[#1A0A00]">Pedido #{activeOrder.short_id}</h3>
                     <span className={`px-2.5 py-1 rounded-full text-xs font-bold ${
                       activeOrder.status === 'IN_PRODUCTION' ? 'bg-blue-100 text-blue-800' :
                       activeOrder.status === 'READY' ? 'bg-green-100 text-green-800' :
@@ -1066,7 +1070,7 @@ export default function Balcao() {
                     return (
                       <div key={item.id} className="bg-gray-50 p-4 rounded-xl border border-custom-border/20 space-y-3">
                         <div className="flex justify-between items-start gap-2">
-                          <h4 className="font-black text-base text-[#3E2723]">
+                          <h4 className="font-black text-base text-[#1A0A00]">
                             <span className="text-amber-700">{item.quantity}x</span> {item.product_name}
                           </h4>
                         </div>
@@ -1078,7 +1082,7 @@ export default function Balcao() {
                         )}
 
                         <div className="bg-white p-3 rounded-lg border border-custom-border/15 space-y-1">
-                          <p className="text-xs font-black text-[#3E2723] uppercase tracking-wider">Modo de Preparo (Para 1 porção)</p>
+                          <p className="text-xs font-black text-[#1A0A00] uppercase tracking-wider">Modo de Preparo (Para 1 porção)</p>
                           <p className="text-sm text-medium-brown whitespace-pre-line leading-relaxed">
                             {prod?.recipe_instructions || 'Nenhuma instrução de preparo cadastrada para este produto.'}
                           </p>
@@ -1104,7 +1108,7 @@ export default function Balcao() {
                         type="button"
                         onClick={() => { handleMarcarPronto(activeOrder.id); setReceitaModalOrder(null) }}
                         disabled={(isPending && loadingId === activeOrder.id) || (activeOrder.assigned_to && activeOrder.assigned_to !== user.id)}
-                        className="flex-1 bg-[#3E2723] text-white py-3 px-4 rounded-xl text-sm font-bold hover:bg-[#4E342E] disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
+                        className="flex-1 bg-[#1A0A00] text-white py-3 px-4 rounded-xl text-sm font-bold hover:bg-[#3B1A08] disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
                       >
                         {isPending && loadingId === activeOrder.id ? <Loader2 size={16} className="animate-spin" /> : <><Coffee size={16} /> Marcar como Pronto</>}
                       </button>
@@ -1131,11 +1135,11 @@ export default function Balcao() {
               <button onClick={() => setDetailModalOrder(null)} className="absolute top-4 right-4 text-custom-gray hover:text-medium-brown"><X size={24} /></button>
               
               <div className="flex items-center gap-3 mb-4">
-                <div className="w-12 h-12 bg-amber-100 text-[#3E2723] rounded-full flex items-center justify-center">
+                <div className="w-12 h-12 bg-amber-100 text-[#1A0A00] rounded-full flex items-center justify-center">
                   <Coffee size={24} />
                 </div>
                 <div>
-                  <h3 className="font-black text-2xl text-[#3E2723]">#{detailModalOrder.short_id}</h3>
+                  <h3 className="font-black text-2xl text-[#1A0A00]">#{detailModalOrder.short_id}</h3>
                   <p className="text-custom-gray font-medium">{detailModalOrder.customer_name}</p>
                 </div>
               </div>
@@ -1144,19 +1148,19 @@ export default function Balcao() {
                 <div className="grid grid-cols-2 gap-4">
                   <div className="bg-white p-3 rounded-lg border border-custom-border/10">
                     <p className="text-xs font-bold text-custom-gray mb-1">Status Final</p>
-                    <p className="font-bold text-[#3E2723]">{detailModalOrder.status}</p>
+                    <p className="font-bold text-[#1A0A00]">{detailModalOrder.status}</p>
                   </div>
                   <div className="bg-white p-3 rounded-lg border border-custom-border/10">
                     <p className="text-xs font-bold text-custom-gray mb-1">Pagamento</p>
-                    <p className="font-bold text-[#3E2723]">{detailModalOrder.payment_method || 'Não Pago'}</p>
+                    <p className="font-bold text-[#1A0A00]">{detailModalOrder.payment_method || 'Não Pago'}</p>
                   </div>
                   <div className="bg-white p-3 rounded-lg border border-custom-border/10">
                     <p className="text-xs font-bold text-custom-gray mb-1">Total</p>
-                    <p className="font-bold text-[#3E2723]">R$ {detailModalOrder.total_amount.toFixed(2)}</p>
+                    <p className="font-bold text-[#1A0A00]">R$ {detailModalOrder.total_amount.toFixed(2)}</p>
                   </div>
                   <div className="bg-white p-3 rounded-lg border border-custom-border/10">
                     <p className="text-xs font-bold text-custom-gray mb-1">Responsável (Preparo)</p>
-                    <p className="font-bold text-[#3E2723]">
+                    <p className="font-bold text-[#1A0A00]">
                       {teamMembers.find(t => t.id === detailModalOrder.assigned_to)?.name || 'N/A'}
                     </p>
                   </div>
@@ -1205,7 +1209,7 @@ export default function Balcao() {
                     </div>
                   ) : refundStep === 1 ? (
                     <div className="space-y-3">
-                      <p className="text-sm font-bold text-[#3E2723] text-center mb-2">Qual tipo de reembolso?</p>
+                      <p className="text-sm font-bold text-[#1A0A00] text-center mb-2">Qual tipo de reembolso?</p>
                       <div className="grid grid-cols-2 gap-3">
                         <button 
                           onClick={() => handleReembolsar(detailModalOrder.id, false)}
@@ -1225,7 +1229,7 @@ export default function Balcao() {
                     </div>
                   ) : (
                     <div className="space-y-3">
-                      <p className="text-sm font-bold text-[#3E2723] text-center mb-2">Digite o valor a reembolsar:</p>
+                      <p className="text-sm font-bold text-[#1A0A00] text-center mb-2">Digite o valor a reembolsar:</p>
                       <input 
                         type="number" 
                         step="0.01" 
@@ -1257,13 +1261,13 @@ export default function Balcao() {
           <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
             <div className="bg-white w-full max-w-sm rounded-2xl p-6 shadow-xl relative animate-in zoom-in-95">
               <button onClick={() => setCategoryModal(null)} className="absolute top-4 right-4 text-custom-gray hover:text-medium-brown"><X size={24} /></button>
-              <h3 className="font-black text-xl text-[#3E2723] mb-4">{categoryModal.id ? 'Editar Categoria' : 'Nova Categoria'}</h3>
+              <h3 className="font-black text-xl text-[#1A0A00] mb-4">{categoryModal.id ? 'Editar Categoria' : 'Nova Categoria'}</h3>
               <form onSubmit={handleSalvarCategoria} className="space-y-4">
                 <div>
                   <label className="block text-sm font-bold text-medium-brown mb-1">Nome da Categoria</label>
-                  <input type="text" required value={categoryModal.name} onChange={(e) => setCategoryModal({...categoryModal, name: e.target.value})} className="w-full p-3 border-2 border-custom-border/20 rounded-lg focus:border-[#3E2723] outline-none" placeholder="Ex: Bebidas Quentes" />
+                  <input type="text" required value={categoryModal.name} onChange={(e) => setCategoryModal({...categoryModal, name: e.target.value})} className="w-full p-3 border-2 border-custom-border/20 rounded-lg focus:border-[#1A0A00] outline-none" placeholder="Ex: Bebidas Quentes" />
                 </div>
-                <button type="submit" disabled={isPending} className="w-full bg-[#3E2723] text-white font-black py-3 rounded-lg hover:bg-[#4E342E] transition">Salvar Categoria</button>
+                <button type="submit" disabled={isPending} className="w-full bg-[#1A0A00] text-white font-black py-3 rounded-lg hover:bg-[#3B1A08] transition">Salvar Categoria</button>
               </form>
             </div>
           </div>
@@ -1276,24 +1280,24 @@ export default function Balcao() {
           <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 overflow-y-auto">
             <div className="bg-white w-full max-w-lg rounded-2xl p-6 shadow-xl relative animate-in zoom-in-95 my-auto">
               <button onClick={() => setProdutoModal(null)} className="absolute top-4 right-4 text-custom-gray hover:text-medium-brown"><X size={24} /></button>
-              <h3 className="font-black text-xl text-[#3E2723] mb-4">{produtoModal.id ? 'Editar Produto' : 'Novo Produto'}</h3>
+              <h3 className="font-black text-xl text-[#1A0A00] mb-4">{produtoModal.id ? 'Editar Produto' : 'Novo Produto'}</h3>
               <form onSubmit={handleSalvarProduto} className="space-y-4">
                 <div>
                   <label className="block text-sm font-bold text-medium-brown mb-1">Nome do Produto</label>
-                  <input type="text" required value={produtoModal.name} onChange={(e) => setProdutoModal({...produtoModal, name: e.target.value})} className="w-full p-3 border-2 border-custom-border/20 rounded-lg focus:border-[#3E2723] outline-none" placeholder="Ex: Espresso Duplo" />
+                  <input type="text" required value={produtoModal.name} onChange={(e) => setProdutoModal({...produtoModal, name: e.target.value})} className="w-full p-3 border-2 border-custom-border/20 rounded-lg focus:border-[#1A0A00] outline-none" placeholder="Ex: Espresso Duplo" />
                 </div>
                 <div>
                   <label className="block text-sm font-bold text-medium-brown mb-1">Descrição</label>
-                  <textarea value={produtoModal.description} onChange={(e) => setProdutoModal({...produtoModal, description: e.target.value})} className="w-full p-3 border-2 border-custom-border/20 rounded-lg focus:border-[#3E2723] outline-none resize-none" rows={3} placeholder="Breve descrição para o cliente..." />
+                  <textarea value={produtoModal.description} onChange={(e) => setProdutoModal({...produtoModal, description: e.target.value})} className="w-full p-3 border-2 border-custom-border/20 rounded-lg focus:border-[#1A0A00] outline-none resize-none" rows={3} placeholder="Breve descrição para o cliente..." />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="block text-sm font-bold text-medium-brown mb-1">Preço (R$)</label>
-                    <input type="number" step="0.01" required value={produtoModal.price} onChange={(e) => setProdutoModal({...produtoModal, price: parseFloat(e.target.value) || 0})} className="w-full p-3 border-2 border-custom-border/20 rounded-lg focus:border-[#3E2723] outline-none" />
+                    <input type="number" step="0.01" required value={produtoModal.price} onChange={(e) => setProdutoModal({...produtoModal, price: parseFloat(e.target.value) || 0})} className="w-full p-3 border-2 border-custom-border/20 rounded-lg focus:border-[#1A0A00] outline-none" />
                   </div>
                   <div>
                     <label className="block text-sm font-bold text-medium-brown mb-1">Categoria</label>
-                    <select value={produtoModal.category_id} onChange={(e) => setProdutoModal({...produtoModal, category_id: e.target.value})} className="w-full p-3 border-2 border-custom-border/20 rounded-lg focus:border-[#3E2723] outline-none bg-white">
+                    <select value={produtoModal.category_id} onChange={(e) => setProdutoModal({...produtoModal, category_id: e.target.value})} className="w-full p-3 border-2 border-custom-border/20 rounded-lg focus:border-[#1A0A00] outline-none bg-white">
                       {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
                     </select>
                   </div>
@@ -1302,7 +1306,7 @@ export default function Balcao() {
                   {produtoModal.id && (
                     <button type="button" onClick={() => handleExcluirProduto(produtoModal.id!)} className="p-3 text-red bg-red-50 rounded-lg hover:bg-red font-bold"><Trash2 size={20} /></button>
                   )}
-                  <button type="submit" disabled={isPending} className="flex-1 bg-[#3E2723] text-white font-black py-3 rounded-lg hover:bg-[#4E342E] transition">Salvar Produto</button>
+                  <button type="submit" disabled={isPending} className="flex-1 bg-[#1A0A00] text-white font-black py-3 rounded-lg hover:bg-[#3B1A08] transition">Salvar Produto</button>
                 </div>
               </form>
             </div>
@@ -1314,8 +1318,8 @@ export default function Balcao() {
           <div className="bg-white p-3 sm:p-6 rounded-xl shadow-sm border max-w-5xl mx-auto overflow-hidden mt-6">
             <div className="flex flex-wrap justify-between items-center gap-2 mb-4 border-b border-custom-border/20 pb-3">
               <div className="flex items-center gap-2">
-                <History className="text-[#3E2723]" size={22} />
-                <h3 className="text-lg font-black text-[#3E2723]">Histórico de Entradas e Compras</h3>
+                <History className="text-[#1A0A00]" size={22} />
+                <h3 className="text-lg font-black text-[#1A0A00]">Histórico de Entradas e Compras</h3>
               </div>
               <span className="text-xs font-bold text-amber-900 bg-amber-100 px-3 py-1 rounded-full">
                 Total registrado: R$ {entradasEstoque.reduce((acc, e) => acc + (Number(e.total_cost) || 0), 0).toFixed(2)}
@@ -1345,7 +1349,7 @@ export default function Balcao() {
                         <td className="p-2 sm:p-3 text-custom-gray font-medium whitespace-nowrap">
                           {ent.purchase_date ? new Date(ent.purchase_date + 'T12:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) : '-'}
                         </td>
-                        <td className="p-2 sm:p-3 font-bold text-[#3E2723]">
+                        <td className="p-2 sm:p-3 font-bold text-[#1A0A00]">
                           {ent.ingredient_name}
                           <span className="block sm:hidden text-[11px] font-normal text-custom-gray">{ent.packages_count}x de {ent.package_size} {ent.package_unit}</span>
                         </td>
@@ -1355,7 +1359,7 @@ export default function Balcao() {
                         <td className="p-2 sm:p-3 font-black text-green-700 text-center whitespace-nowrap">
                           +{ent.added_quantity_base} {ent.base_unit}
                         </td>
-                        <td className="p-2 sm:p-3 font-black text-[#3E2723] text-right whitespace-nowrap">
+                        <td className="p-2 sm:p-3 font-black text-[#1A0A00] text-right whitespace-nowrap">
                           R$ {Number(ent.total_cost || 0).toFixed(2)}
                         </td>
                       </tr>
@@ -1372,11 +1376,11 @@ export default function Balcao() {
             <div className="bg-white w-full max-w-md rounded-2xl p-6 shadow-xl relative animate-in zoom-in-95 my-auto">
               <button onClick={() => setEntradaModal(null)} className="absolute top-4 right-4 text-custom-gray hover:text-medium-brown"><X size={24} /></button>
               <div className="flex items-center gap-3 mb-5">
-                <div className="w-12 h-12 bg-amber-100 text-[#3E2723] rounded-full flex items-center justify-center">
+                <div className="w-12 h-12 bg-amber-100 text-[#1A0A00] rounded-full flex items-center justify-center">
                   <Plus size={24} />
                 </div>
                 <div>
-                  <h3 className="font-black text-xl text-[#3E2723]">Adicionar Insumo (Compra)</h3>
+                  <h3 className="font-black text-xl text-[#1A0A00]">Adicionar Insumo (Compra)</h3>
                   <p className="text-xs text-custom-gray">Soma ao estoque na menor medida (g, ml ou un)</p>
                 </div>
               </div>
@@ -1389,7 +1393,7 @@ export default function Balcao() {
                     required
                     value={entradaModal.name}
                     onChange={(e) => setEntradaModal({ ...entradaModal, name: e.target.value })}
-                    className="w-full p-3 border-2 border-custom-border/20 rounded-lg focus:border-[#3E2723] outline-none"
+                    className="w-full p-3 border-2 border-custom-border/20 rounded-lg focus:border-[#1A0A00] outline-none"
                     placeholder="Digite para buscar no estoque (Ex: Leite, Café)..."
                   />
                   {(() => {
@@ -1417,7 +1421,7 @@ export default function Balcao() {
                                 onClick={() => setEntradaModal({ ...entradaModal, name: item.name, packageUnit: bUnit })}
                                 className="w-full text-left px-2.5 py-1.5 rounded bg-white hover:bg-amber-100 border border-amber-200/60 flex justify-between items-center text-xs transition"
                               >
-                                <span className="font-bold text-[#3E2723]">{item.name}</span>
+                                <span className="font-bold text-[#1A0A00]">{item.name}</span>
                                 <span className="font-semibold text-amber-800">Saldo: {bQty} {bUnit}</span>
                               </button>
                             )
@@ -1429,7 +1433,7 @@ export default function Balcao() {
                 </div>
 
                 <div className="bg-gray-50 p-3.5 rounded-xl border border-custom-border/20 space-y-3">
-                  <p className="text-xs font-black text-[#3E2723] uppercase tracking-wider">Como você comprou no mercado?</p>
+                  <p className="text-xs font-black text-[#1A0A00] uppercase tracking-wider">Como você comprou no mercado?</p>
                   <div className="grid grid-cols-3 gap-2">
                     <div>
                       <label className="block text-xs font-bold text-medium-brown mb-1">Qtd. Itens/Pacotes</label>
@@ -1440,7 +1444,7 @@ export default function Balcao() {
                         required
                         value={entradaModal.packagesCount}
                         onChange={(e) => setEntradaModal({ ...entradaModal, packagesCount: Math.max(1, parseInt(e.target.value) || 1) })}
-                        className="w-full p-2.5 border rounded-lg focus:border-[#3E2723] outline-none bg-white text-sm font-bold"
+                        className="w-full p-2.5 border rounded-lg focus:border-[#1A0A00] outline-none bg-white text-sm font-bold"
                       />
                     </div>
                     <div>
@@ -1452,7 +1456,7 @@ export default function Balcao() {
                         required
                         value={entradaModal.packageSize}
                         onChange={(e) => setEntradaModal({ ...entradaModal, packageSize: parseFloat(e.target.value) || 0 })}
-                        className="w-full p-2.5 border rounded-lg focus:border-[#3E2723] outline-none bg-white text-sm font-bold"
+                        className="w-full p-2.5 border rounded-lg focus:border-[#1A0A00] outline-none bg-white text-sm font-bold"
                       />
                     </div>
                     <div>
@@ -1460,7 +1464,7 @@ export default function Balcao() {
                       <select
                         value={entradaModal.packageUnit}
                         onChange={(e) => setEntradaModal({ ...entradaModal, packageUnit: e.target.value })}
-                        className="w-full p-2.5 border rounded-lg focus:border-[#3E2723] outline-none bg-white text-sm font-bold"
+                        className="w-full p-2.5 border rounded-lg focus:border-[#1A0A00] outline-none bg-white text-sm font-bold"
                       >
                         <option value="g">g (gramas)</option>
                         <option value="kg">kg (quilos)</option>
@@ -1491,7 +1495,7 @@ export default function Balcao() {
                       required
                       value={entradaModal.purchaseDate}
                       onChange={(e) => setEntradaModal({ ...entradaModal, purchaseDate: e.target.value })}
-                      className="w-full p-3 border-2 border-custom-border/20 rounded-lg focus:border-[#3E2723] outline-none text-sm"
+                      className="w-full p-3 border-2 border-custom-border/20 rounded-lg focus:border-[#1A0A00] outline-none text-sm"
                     />
                   </div>
                   <div>
@@ -1503,7 +1507,7 @@ export default function Balcao() {
                       required
                       value={entradaModal.totalCost}
                       onChange={(e) => setEntradaModal({ ...entradaModal, totalCost: parseFloat(e.target.value) || 0 })}
-                      className="w-full p-3 border-2 border-custom-border/20 rounded-lg focus:border-[#3E2723] outline-none text-sm font-bold"
+                      className="w-full p-3 border-2 border-custom-border/20 rounded-lg focus:border-[#1A0A00] outline-none text-sm font-bold"
                       placeholder="Ex: 60.00"
                     />
                   </div>
@@ -1512,7 +1516,7 @@ export default function Balcao() {
                 <button
                   type="submit"
                   disabled={isPending}
-                  className="w-full bg-[#3E2723] text-white font-black py-3.5 rounded-lg hover:bg-[#4E342E] transition flex items-center justify-center gap-2 disabled:opacity-50"
+                  className="w-full bg-[#1A0A00] text-white font-black py-3.5 rounded-lg hover:bg-[#3B1A08] transition flex items-center justify-center gap-2 disabled:opacity-50"
                 >
                   {isPending ? <Loader2 size={18} className="animate-spin" /> : 'Confirmar Entrada no Estoque'}
                 </button>
@@ -1529,11 +1533,11 @@ export default function Balcao() {
               <button onClick={() => setInsumoModal(null)} className="absolute top-4 right-4 text-custom-gray hover:text-medium-brown"><X size={24} /></button>
               
               <div className="flex items-center gap-3 mb-6">
-                <div className="w-12 h-12 bg-amber-100 text-[#3E2723] rounded-full flex items-center justify-center">
+                <div className="w-12 h-12 bg-amber-100 text-[#1A0A00] rounded-full flex items-center justify-center">
                   <ClipboardList size={24} />
                 </div>
                 <div>
-                  <h3 className="font-black text-xl text-[#3E2723]">Editar Insumo (Ajuste Manual)</h3>
+                  <h3 className="font-black text-xl text-[#1A0A00]">Editar Insumo (Ajuste Manual)</h3>
                 </div>
               </div>
 
@@ -1545,7 +1549,7 @@ export default function Balcao() {
                     required 
                     value={insumoModal.name}
                     onChange={(e) => setInsumoModal({...insumoModal, name: e.target.value})}
-                    className="w-full p-3 border-2 border-custom-border/20 rounded-lg focus:border-[#3E2723] outline-none" 
+                    className="w-full p-3 border-2 border-custom-border/20 rounded-lg focus:border-[#1A0A00] outline-none" 
                     placeholder="Ex: Café em grão"
                   />
                 </div>
@@ -1558,7 +1562,7 @@ export default function Balcao() {
                       step="0.01"
                       value={insumoModal.quantity}
                       onChange={(e) => setInsumoModal({...insumoModal, quantity: parseFloat(e.target.value) || 0})}
-                      className="w-full p-3 border-2 border-custom-border/20 rounded-lg focus:border-[#3E2723] outline-none" 
+                      className="w-full p-3 border-2 border-custom-border/20 rounded-lg focus:border-[#1A0A00] outline-none" 
                     />
                   </div>
                   <div>
@@ -1566,7 +1570,7 @@ export default function Balcao() {
                     <select 
                       value={insumoModal.unit}
                       onChange={(e) => setInsumoModal({...insumoModal, unit: e.target.value})}
-                      className="w-full p-3 border-2 border-custom-border/20 rounded-lg focus:border-[#3E2723] outline-none bg-white"
+                      className="w-full p-3 border-2 border-custom-border/20 rounded-lg focus:border-[#1A0A00] outline-none bg-white"
                     >
                       <option value="g">g (gramas)</option>
                       <option value="kg">kg (quilogramas)</option>
@@ -1595,7 +1599,7 @@ export default function Balcao() {
                   <button 
                     type="submit" 
                     disabled={isPending} 
-                    className="flex-1 bg-[#3E2723] text-white font-black py-3 rounded-lg hover:bg-[#4E342E] transition flex items-center justify-center gap-2 disabled:opacity-50"
+                    className="flex-1 bg-[#1A0A00] text-white font-black py-3 rounded-lg hover:bg-[#3B1A08] transition flex items-center justify-center gap-2 disabled:opacity-50"
                   >
                     {isPending ? <Loader2 size={18} className="animate-spin" /> : 'Salvar Insumo'}
                   </button>
@@ -1609,17 +1613,17 @@ export default function Balcao() {
         {activeTab === 'CONFIG' && (
           <div className="bg-white p-6 rounded-xl shadow-sm border max-w-2xl mx-auto">
             <div className="flex items-center gap-2 mb-6 border-b border-custom-border/20 pb-4">
-              <Settings className="text-[#3E2723]" size={24} />
-              <h2 className="text-xl font-black text-[#3E2723]">Ajustes da Loja</h2>
+              <Settings className="text-[#1A0A00]" size={24} />
+              <h2 className="text-xl font-black text-[#1A0A00]">Ajustes da Loja</h2>
             </div>
 
             <div className="space-y-6">
               <div>
-                <h3 className="font-bold text-[#3E2723] mb-4">Métodos de Pagamento Permitidos</h3>
+                <h3 className="font-bold text-[#1A0A00] mb-4">Métodos de Pagamento Permitidos</h3>
                 <div className="space-y-4">
                   <label className="flex items-center justify-between p-4 border rounded-lg hover:bg-white cursor-pointer transition">
                     <div>
-                      <p className="font-bold text-[#3E2723]">PIX Online (Mercado Pago)</p>
+                      <p className="font-bold text-[#1A0A00]">PIX Online (Mercado Pago)</p>
                       <p className="text-sm text-custom-gray">Permite pagamento via QRCode PIX no celular.</p>
                     </div>
                     <input type="checkbox" checked={paymentSettings.pix} onChange={(e) => {
@@ -1631,7 +1635,7 @@ export default function Balcao() {
                   
                   <label className="flex items-center justify-between p-4 border rounded-lg hover:bg-white cursor-pointer transition">
                     <div>
-                      <p className="font-bold text-[#3E2723]">Cartão de Crédito Online (Mercado Pago)</p>
+                      <p className="font-bold text-[#1A0A00]">Cartão de Crédito Online (Mercado Pago)</p>
                       <p className="text-sm text-custom-gray">Permite pagamento digitando cartão no celular.</p>
                     </div>
                     <input type="checkbox" checked={paymentSettings.credit_card} onChange={(e) => {
@@ -1643,7 +1647,7 @@ export default function Balcao() {
 
                   <label className="flex items-center justify-between p-4 border rounded-lg hover:bg-white cursor-pointer transition">
                     <div>
-                      <p className="font-bold text-[#3E2723]">Pagar no Balcão</p>
+                      <p className="font-bold text-[#1A0A00]">Pagar no Balcão</p>
                       <p className="text-sm text-custom-gray">Permite que o cliente faça o pedido e pague presencialmente.</p>
                     </div>
                     <input type="checkbox" checked={paymentSettings.counter} onChange={(e) => {
@@ -1676,9 +1680,9 @@ function OrderCaixaCard({ order, user, onOpenCheckout, onOpenCancel }: any) {
         <Clock size={12} /> {formatTime(order.created_at)}
       </div>
       <div className="mt-2">
-        <h3 className="font-black text-xl text-[#3E2723]">#{order.short_id}</h3>
+        <h3 className="font-black text-xl text-[#1A0A00]">#{order.short_id}</h3>
         <p className="text-medium-brown font-medium text-sm">{order.customer_name}</p>
-        <p className="text-md font-black text-[#3E2723] mt-1">R$ {order.total_amount.toFixed(2)}</p>
+        <p className="text-md font-black text-[#1A0A00] mt-1">R$ {order.total_amount.toFixed(2)}</p>
       </div>
 
       {isPayingOnline ? (
@@ -1706,20 +1710,20 @@ function OrderCaixaCard({ order, user, onOpenCheckout, onOpenCancel }: any) {
 
 function OrderPreparoCard({ order, user, isPending, loadingId, onAssumir, onPronto, onOpenReceita }: any) {
   return (
-    <div className="bg-white p-4 rounded-xl shadow-sm border-l-4 border-[#3E2723] flex flex-col sm:flex-row justify-between gap-4 relative">
+    <div className="bg-white p-4 rounded-xl shadow-sm border-l-4 border-[#1A0A00] flex flex-col sm:flex-row justify-between gap-4 relative">
       <div className="absolute top-2 right-4 flex items-center gap-1 text-custom-gray text-xs font-bold">
         <Clock size={12} /> {formatTime(order.created_at)}
       </div>
       <div className="flex-1 mt-4 sm:mt-0">
         <div className="flex justify-between items-start mb-2">
-          <h3 className="font-black text-xl text-[#3E2723]">#{order.short_id}</h3>
+          <h3 className="font-black text-xl text-[#1A0A00]">#{order.short_id}</h3>
           {order.status === 'IN_PRODUCTION' && <span className="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded font-bold">Em Produção</span>}
         </div>
         <p className="text-medium-brown font-medium text-sm mb-3">Cliente: {order.customer_name}</p>
         <ul className="bg-white p-3 rounded-lg border border-custom-border/10 space-y-1">
           {order.order_items?.map((item: any) => (
             <li key={item.id} className="text-sm font-bold text-medium-brown flex gap-2">
-              <div className="w-full flex items-start justify-between gap-2"><div><span className="text-yellow">{item.quantity}x</span> {item.product_name}{item.observation && <span className="block text-xs font-semibold text-amber-900 bg-amber-50 border border-amber-200 px-2 py-1 rounded mt-1 w-fit">Obs: {item.observation}</span>}</div><button type="button" onClick={() => onOpenReceita && onOpenReceita(order)} className="shrink-0 text-xs font-bold bg-amber-100 text-[#3E2723] hover:bg-amber-200 px-2.5 py-1 rounded-lg transition cursor-pointer">Ver Receita</button></div>
+              <div className="w-full flex items-start justify-between gap-2"><div><span className="text-yellow">{item.quantity}x</span> {item.product_name}{item.observation && <span className="block text-xs font-semibold text-amber-900 bg-amber-50 border border-amber-200 px-2 py-1 rounded mt-1 w-fit">Obs: {item.observation}</span>}</div><button type="button" onClick={() => onOpenReceita && onOpenReceita(order)} className="shrink-0 text-xs font-bold bg-amber-100 text-[#1A0A00] hover:bg-amber-200 px-2.5 py-1 rounded-lg transition cursor-pointer">Ver Receita</button></div>
             </li>
           ))}
         </ul>
@@ -1731,7 +1735,7 @@ function OrderPreparoCard({ order, user, isPending, loadingId, onAssumir, onPron
               {isPending && loadingId === order.id ? <Loader2 size={16} className="animate-spin" /> : 'Assumir Pedido'}
             </button>
           ) : (
-            <button onClick={() => onPronto(order.id)} disabled={(isPending && loadingId === order.id) || order.assigned_to !== user.id} className="bg-[#3E2723] text-white px-4 py-3 rounded-lg text-sm font-bold hover:bg-[#4E342E] disabled:opacity-50 flex items-center justify-center gap-2" title={order.assigned_to !== user.id ? "Outro barista assumiu" : ""}>
+            <button onClick={() => onPronto(order.id)} disabled={(isPending && loadingId === order.id) || order.assigned_to !== user.id} className="bg-[#1A0A00] text-white px-4 py-3 rounded-lg text-sm font-bold hover:bg-[#3B1A08] disabled:opacity-50 flex items-center justify-center gap-2" title={order.assigned_to !== user.id ? "Outro barista assumiu" : ""}>
               {isPending && loadingId === order.id ? <Loader2 size={16} className="animate-spin" /> : <Coffee size={16} />} Pronto
             </button>
           )
@@ -1784,7 +1788,7 @@ function RecipeFormCard({ product, estoque }: { product: ProductInfo, estoque: a
 
   return (
     <div className="bg-white p-5 rounded-xl shadow-sm border border-custom-border/20">
-      <h3 className="font-black text-[#3E2723] text-xl mb-4 border-b border-custom-border/20 pb-2">{product.name}</h3>
+      <h3 className="font-black text-[#1A0A00] text-xl mb-4 border-b border-custom-border/20 pb-2">{product.name}</h3>
       <div className="space-y-4 mb-4">
         <div>
           <div className="flex justify-between items-center mb-2">
@@ -1803,7 +1807,7 @@ function RecipeFormCard({ product, estoque }: { product: ProductInfo, estoque: a
                     if (selItem) newIng[idx].unit = selItem.unit; // Auto-preenche a unidade
                     setIngredients(newIng) 
                   }} 
-                  className="flex-1 min-w-0 border rounded p-2 text-xs sm:text-sm outline-none focus:border-[#3E2723] bg-white"
+                  className="flex-1 min-w-0 border rounded p-2 text-xs sm:text-sm outline-none focus:border-[#1A0A00] bg-white"
                 >
                   <option value="" disabled>Selecione um insumo...</option>
                   {estoque.map(item => (
@@ -1813,8 +1817,8 @@ function RecipeFormCard({ product, estoque }: { product: ProductInfo, estoque: a
                     <option value={ing.name}>{ing.name} (Fora do Estoque)</option>
                   )}
                 </select>
-                <input type="number" placeholder="Qtd" value={ing.quantity} onChange={(e) => { const newIng = [...ingredients]; newIng[idx].quantity = Number(e.target.value); setIngredients(newIng) }} className="w-14 sm:w-16 border rounded p-2 text-xs sm:text-sm outline-none focus:border-[#3E2723]" />
-                <select value={ing.unit} onChange={(e) => { const newIng = [...ingredients]; newIng[idx].unit = e.target.value; setIngredients(newIng) }} className="w-14 sm:w-20 border rounded p-2 text-xs sm:text-sm font-bold text-[#3E2723] outline-none focus:border-[#3E2723] bg-white">{['g', 'kg'].includes(ing.unit) ? (<><option value="g">g</option><option value="kg">kg</option></>) : ['ml', 'L'].includes(ing.unit) ? (<><option value="ml">ml</option><option value="L">L</option></>) : (<option value={ing.unit}>{ing.unit}</option>)}</select>
+                <input type="number" placeholder="Qtd" value={ing.quantity} onChange={(e) => { const newIng = [...ingredients]; newIng[idx].quantity = Number(e.target.value); setIngredients(newIng) }} className="w-14 sm:w-16 border rounded p-2 text-xs sm:text-sm outline-none focus:border-[#1A0A00]" />
+                <select value={ing.unit} onChange={(e) => { const newIng = [...ingredients]; newIng[idx].unit = e.target.value; setIngredients(newIng) }} className="w-14 sm:w-20 border rounded p-2 text-xs sm:text-sm font-bold text-[#1A0A00] outline-none focus:border-[#1A0A00] bg-white">{['g', 'kg'].includes(ing.unit) ? (<><option value="g">g</option><option value="kg">kg</option></>) : ['ml', 'L'].includes(ing.unit) ? (<><option value="ml">ml</option><option value="L">L</option></>) : (<option value={ing.unit}>{ing.unit}</option>)}</select>
                 <button type="button" onClick={() => setIngredients(ingredients.filter((_, i) => i !== idx))} className="text-red p-2 hover:bg-red-50 rounded"><Trash2 size={16} /></button>
               </div>
             ))}
@@ -1823,7 +1827,7 @@ function RecipeFormCard({ product, estoque }: { product: ProductInfo, estoque: a
         </div>
         <div>
           <label className="block text-sm font-bold text-medium-brown mb-2">Modo de Preparo (Instruções para 1 porção)</label>
-          <textarea value={instructions} onChange={(e) => setInstructions(e.target.value)} placeholder="Passo a passo para o barista..." className="w-full border-2 border-custom-border/10 rounded-lg p-3 text-sm focus:border-[#3E2723] outline-none resize-none bg-white" rows={3} />
+          <textarea value={instructions} onChange={(e) => setInstructions(e.target.value)} placeholder="Passo a passo para o barista..." className="w-full border-2 border-custom-border/10 rounded-lg p-3 text-sm focus:border-[#1A0A00] outline-none resize-none bg-white" rows={3} />
         </div>
       </div>
       <button onClick={handleSave} disabled={loading} className="w-full bg-gray-900 text-white font-bold py-3 rounded-lg hover:bg-black transition flex justify-center items-center gap-2">

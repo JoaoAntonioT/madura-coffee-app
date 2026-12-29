@@ -1,10 +1,10 @@
 'use server'
 
-import { supabaseAdmin as supabase } from '../../lib/supabaseAdmin'
+import { supabaseAdmin as supabase } from '@/lib/supabaseAdmin'
 import { revalidatePath } from 'next/cache'
 import { after } from 'next/server'
-import { membroAtual, membroComCargo } from '../../lib/auth'
-import { AGUARDANDO_PAGAMENTO, PAGAMENTO_ONLINE } from '../../lib/pagamento'
+import { membroAtual, membroComCargo } from '@/lib/auth'
+import { AGUARDANDO_PAGAMENTO, PAGAMENTO_ONLINE } from '@/lib/pagamento'
 
 const SEM_PERMISSAO = 'Sem permissão. Entre com uma conta autorizada.'
 
