@@ -517,37 +517,68 @@ body:has(.page-home)::after {
   display: contents;
 }
 
-/* ===== Cafés da semana ===== */
-.page-home .cafes { background: #F5EDD8; padding: 48px 28px; font-family: var(--font-inter), sans-serif; color: #1A0A00; }
-.page-home .cafes-topo { text-align: center; margin-bottom: 32px; }
-.page-home .cafes-topo p { font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: #6B4226; }
-.page-home .cafes-topo h2 { font-family: var(--font-barlow), sans-serif; font-size: clamp(44px, 7vw, 72px); font-weight: 900; line-height: 1; margin: 6px 0; }
-.page-home .cafes-topo span { color: #6B4226; }
-.page-home .cafes-grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-.page-home .cafe { display: flex; flex-direction: column; background: #FFFDF7; border: 2px solid #1A0A00; border-radius: 18px; overflow: hidden; box-shadow: 6px 6px 0 var(--cafe-cor); transition: transform 0.2s, box-shadow 0.2s; }
-.page-home .cafe:hover { transform: translate(-2px, -2px); box-shadow: 10px 10px 0 var(--cafe-cor); }
-.page-home .cafe-foto { position: relative; aspect-ratio: 4 / 5; border-bottom: 8px solid var(--cafe-cor); overflow: hidden; }
-.page-home .cafe-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.page-home .cafe-selo { position: absolute; top: 14px; left: 14px; background: #1A0A00; color: #FFB905; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 6px 12px; border-radius: 20px; }
-.page-home .cafe-corpo { display: flex; flex-direction: column; flex: 1; gap: 12px; padding: 20px; }
-.page-home .cafe-origem { font-size: 12px; color: #6B4226; }
-.page-home .cafe-nome { font-family: var(--font-barlow), sans-serif; font-size: 36px; font-weight: 900; line-height: 1; margin-top: -8px; }
-.page-home .cafe-notas { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; }
-.page-home .cafe-notas li { font-size: 12px; padding: 4px 10px; border-radius: 20px; background: #F5EDD8; }
-.page-home .cafe-moagem { border: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-.page-home .cafe-moagem legend { font-size: 12px; font-weight: 700; margin-bottom: 8px; }
+/* ===== Cafés da semana e botões de pedido (base = celular) ===== */
+html:has(.page-home) { scroll-behavior: smooth; }
+
+.page-home .cta { display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 24px; border-radius: 26px; font-family: var(--font-inter), sans-serif; font-weight: 700; font-size: 16px; text-decoration: none; white-space: nowrap; }
+.page-home .cta--principal { background: #FFB905; color: #000; }
+.page-home .cta--secundario { border: 1.5px solid #FFB905; color: #FFB905; }
+.page-home .hero-ctas { display: flex; flex-direction: column; gap: 10px; margin-top: 24px; }
+.page-home .hero-info { margin-top: 14px; font-size: 13px; color: rgba(255, 255, 255, 0.65); }
+
+.page-home .barra-celular { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); background: #000; border-top: 2px solid #FFB905; transform: translateY(110%); visibility: hidden; transition: transform 0.25s, visibility 0.25s; }
+.page-home .barra-celular.visivel { transform: none; visibility: visible; }
+.page-home .barra-celular .cta { min-height: 48px; padding: 0 10px; font-size: 14px; }
+.page-home footer { padding-bottom: 90px !important; }
+
+.page-home .cafes { background: #F5EDD8; padding: 28px 14px; font-family: var(--font-inter), sans-serif; color: #1A0A00; scroll-margin-top: 8px; }
+.page-home .cafes-topo { text-align: center; margin-bottom: 20px; }
+.page-home .cafes-topo p { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #6B4226; }
+.page-home .cafes-topo h2 { font-family: var(--font-barlow), sans-serif; font-size: 42px; font-weight: 900; line-height: 1; margin: 6px 0; }
+.page-home .cafes-topo span { font-size: 14px; color: #6B4226; }
+.page-home .cafes-grade { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; max-width: 460px; margin: 0 auto; }
+.page-home .cafe { display: grid; grid-template-columns: 112px minmax(0, 1fr); background: #FFFDF7; border: 2px solid #1A0A00; border-radius: 16px; overflow: hidden; box-shadow: 4px 4px 0 var(--cafe-cor); }
+.page-home .cafe-foto { position: relative; border-right: 6px solid var(--cafe-cor); }
+.page-home .cafe-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.page-home .cafe-selo { position: absolute; top: 8px; left: 8px; right: 8px; text-align: center; background: #1A0A00; color: #FFB905; font-size: 9px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 4px; border-radius: 12px; }
+.page-home .cafe-corpo { display: contents; }
+.page-home .cafe-origem, .page-home .cafe-nome, .page-home .cafe-notas, .page-home .cafe-preco { grid-column: 2; padding: 0 12px; }
+.page-home .cafe-foto { grid-column: 1; grid-row: 1 / span 4; }
+.page-home .cafe-origem { font-size: 11px; color: #6B4226; padding-top: 12px; }
+.page-home .cafe-nome { font-family: var(--font-barlow), sans-serif; font-size: 28px; font-weight: 900; line-height: 1; padding-top: 2px; }
+.page-home .cafe-notas { list-style: none; display: flex; flex-wrap: wrap; gap: 4px; padding-top: 8px; align-content: flex-start; }
+.page-home .cafe-notas li { font-size: 11px; padding: 3px 8px; border-radius: 20px; background: #F5EDD8; }
+.page-home .cafe-preco { padding-top: 8px; padding-bottom: 12px; align-self: end; }
+.page-home .cafe-preco s { font-size: 12px; color: #9C7A52; margin-right: 6px; }
+.page-home .cafe-preco strong { font-size: 22px; }
+.page-home .cafe-preco small { color: #6B4226; }
+.page-home .cafe-moagem { grid-column: 1 / -1; border: 0; border-top: 1px dashed rgba(26, 10, 0, 0.2); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 10px 12px 0; }
+.page-home .cafe-moagem legend { float: left; grid-column: 1 / -1; font-size: 12px; font-weight: 700; padding-bottom: 6px; }
 .page-home .cafe-moagem input { position: absolute; opacity: 0; pointer-events: none; }
-.page-home .cafe-moagem span { display: block; cursor: pointer; font-size: 12px; font-weight: 500; padding: 6px 12px; border-radius: 20px; border: 1px solid rgba(26, 10, 0, 0.25); }
+.page-home .cafe-moagem span { display: flex; align-items: center; justify-content: center; min-height: 40px; cursor: pointer; font-size: 12px; font-weight: 500; white-space: nowrap; border-radius: 12px; border: 1px solid rgba(26, 10, 0, 0.25); }
 .page-home .cafe-moagem input:checked + span { background: #1A0A00; border-color: #1A0A00; color: #FFB905; }
 .page-home .cafe-moagem input:focus-visible + span { outline: 2px solid #970E0F; outline-offset: 2px; }
-.page-home .cafe-rodape { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: auto; padding-top: 14px; border-top: 1px dashed rgba(26, 10, 0, 0.2); }
-.page-home .cafe-preco s { display: block; font-size: 12px; color: #9C7A52; }
-.page-home .cafe-preco strong { font-size: 26px; }
-.page-home .cafe-preco small { color: #6B4226; }
-.page-home .cafe-botao { background: #FFB905; color: #000; font-weight: 700; font-size: 14px; text-decoration: none; padding: 12px 22px; border-radius: 24px; }
-.page-home .cafe-botao:hover { background: #1A0A00; color: #FFB905; }
+.page-home .cafe-botao { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; min-height: 48px; margin: 10px 12px 12px; border-radius: 24px; background: #FFB905; color: #000; font-weight: 700; font-size: 15px; text-decoration: none; }
+
+@media (min-width: 861px) {
+  .page-home .hero-ctas { flex-direction: row; }
+  .page-home .barra-celular { display: none; }
+  .page-home footer { padding-bottom: 0 !important; }
+  .page-home .cafes { padding: 48px 28px; }
+  .page-home .cafes-topo { margin-bottom: 32px; }
+  .page-home .cafes-topo h2 { font-size: 72px; }
+  .page-home .cafes-grade { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; max-width: none; }
+  .page-home .cafe { display: flex; flex-direction: column; box-shadow: 6px 6px 0 var(--cafe-cor); }
+  .page-home .cafe-foto { aspect-ratio: 4 / 5; border-right: 0; border-bottom: 8px solid var(--cafe-cor); }
+  .page-home .cafe-selo { top: 14px; left: 14px; right: auto; font-size: 11px; padding: 6px 12px; }
+  .page-home .cafe-corpo { display: flex; flex-direction: column; flex: 1; gap: 12px; padding: 20px; }
+  .page-home .cafe-origem, .page-home .cafe-nome, .page-home .cafe-notas, .page-home .cafe-preco, .page-home .cafe-moagem { padding: 0; }
+  .page-home .cafe-nome { font-size: 36px; }
+  .page-home .cafe-preco { order: 1; margin-top: auto; }
+  .page-home .cafe-botao { order: 2; margin: 0; }
+}
 
 @media (max-width: 860px) {
-  .page-home .cafes { padding: 32px 18px; }
-  .page-home .cafes-grade { grid-template-columns: minmax(0, 420px); justify-content: center; }
+  .page-home .hero-ctas { max-width: 340px; margin-inline: auto; }
+  .page-home .hero-text { padding-bottom: 28px; }
 }

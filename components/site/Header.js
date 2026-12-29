@@ -10,6 +10,7 @@ const links = [
   { href: '/', label: 'cafés' },
   { href: '/cardapio', label: 'cardápio da loja' },
   { href: '/caminho-do-cafe', label: 'da fazenda à xícara' },
+  { href: '/conta', label: 'minha conta' },
   { href: linkWhatsApp('Oi, Madura!'), label: 'contato' },
 ];
 

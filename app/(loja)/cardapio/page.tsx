@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
-import { Plus, X, ShoppingBag, ArrowRight, ClipboardList, Search } from 'lucide-react'
+import { Plus, X, ArrowRight, UserRound, ClipboardList, Search } from 'lucide-react'
 import { useCartStore } from '@/lib/store'
 import Link from 'next/link'
+import ConviteClube from '@/components/cliente/ConviteClube'
 import BrandHeader from '@/components/loja/BrandHeader'
 import { buscarPedidos } from '../pedido/actions'
 
@@ -122,18 +123,23 @@ export default function Menu() {
       )}
 
       <BrandHeader>
-        <Link href="/" className="rounded-xl border border-white/20 px-3 py-2 text-xs font-bold text-white/80 hover:border-yellow hover:text-yellow">
-          conheça a Madura
+        <div className="flex gap-2">
+        <Link href="/conta" aria-label="Minha conta" className="flex size-11 items-center justify-center rounded-xl border border-white/20 text-white/90">
+          <UserRound size={18} />
         </Link>
+        <Link href="/pedidos" className="flex min-h-11 items-center gap-2 rounded-xl border border-white/20 px-3 text-xs font-bold text-white/90">
+          <ClipboardList size={16} /> meus pedidos
+        </Link>
+        </div>
       </BrandHeader>
 
-      <section className="bg-black px-4 pb-6 pt-5 text-white">
+      <section className="bg-black px-4 pb-4 pt-3 text-white sm:pb-6 sm:pt-5">
         <div className="mx-auto max-w-3xl">
           <p className="text-xs font-medium uppercase tracking-[0.2em] text-yellow">Cardápio da loja</p>
-          <h1 className="mt-1 font-display text-4xl font-black leading-none">
+          <h1 className="mt-1 font-display text-2xl font-black leading-none sm:text-4xl">
             peça aqui, <span className="text-yellow">retire no balcão.</span>
           </h1>
-          <div className="relative mt-4">
+          <div className="relative mt-3">
             <Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-custom-gray" />
             <input
               type="search"
@@ -141,7 +147,7 @@ export default function Menu() {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Buscar café, bebida ou lanche..."
               aria-label="Buscar no cardápio"
-              className="w-full rounded-xl bg-paper py-3 pl-10 pr-4 text-sm font-medium text-espresso outline-none ring-yellow placeholder:text-custom-gray focus:ring-2"
+              className="w-full rounded-xl bg-paper py-3 pl-10 pr-4 text-base font-medium text-espresso outline-none ring-yellow placeholder:text-custom-gray focus:ring-2"
             />
           </div>
         </div>
@@ -151,7 +157,7 @@ export default function Menu() {
         <nav aria-label="Categorias" className="sticky top-[68px] z-10 border-b border-custom-border/10 bg-cream">
           <div className="mx-auto flex max-w-3xl gap-2 overflow-x-auto px-4 py-3">
             {visiveis.map((cat) => (
-              <a key={cat.id} href={`#cat-${cat.id}`} className="whitespace-nowrap rounded-full border border-custom-border/20 px-4 py-1.5 text-xs font-bold uppercase tracking-wide text-medium-brown hover:border-black hover:bg-black hover:text-yellow">
+              <a key={cat.id} href={`#cat-${cat.id}`} className="whitespace-nowrap rounded-full border border-custom-border/20 px-4 py-2.5 text-xs font-bold uppercase tracking-wide text-medium-brown hover:border-black hover:bg-black hover:text-yellow">
                 {cat.name}
               </a>
             ))}
@@ -162,26 +168,28 @@ export default function Menu() {
       <div className="mx-auto max-w-3xl space-y-10 px-4 pt-6">
         {visiveis.length === 0 && <p className="py-10 text-center text-custom-gray">Nada encontrado para essa busca.</p>}
 
+        {!q && <ConviteClube />}
+
         {visiveis.map((category) => (
           <section key={category.id} id={`cat-${category.id}`} className="scroll-mt-32">
             <h2 className="mb-4 font-display text-3xl font-black lowercase text-espresso">{category.name}</h2>
             <div className="grid gap-3 md:grid-cols-2">
               {category.products.map((product) => (
-                <article key={product.id} className="flex flex-col rounded-2xl border border-custom-border/10 bg-paper p-4 transition hover:border-yellow hover:shadow-md">
-                  <h3 className="font-display text-xl font-bold leading-tight text-espresso">{product.name}</h3>
-                  {product.description && <p className="mt-1 text-sm leading-relaxed text-custom-gray">{product.description}</p>}
-                  <div className="mt-auto flex items-center justify-between pt-3">
-                    <span className="text-lg font-bold text-espresso">{formatPrice(product.price)}</span>
-                    <button
-                      onClick={() => setSelectedProduct(product)}
-                      aria-label={`Adicionar ${product.name}`}
-                      className="flex items-center gap-1 rounded-full bg-yellow px-4 py-2 text-sm font-bold text-black hover:brightness-95"
-                    >
-                      <Plus size={16} />
-                      Adicionar
-                    </button>
-                  </div>
-                </article>
+                <button
+                  key={product.id}
+                  onClick={() => setSelectedProduct(product)}
+                  aria-label={`Adicionar ${product.name}, ${formatPrice(product.price)}`}
+                  className="flex items-center gap-3 rounded-2xl border border-custom-border/10 bg-paper p-4 text-left transition hover:border-yellow active:scale-[0.98]"
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-display text-xl font-bold leading-tight text-espresso">{product.name}</span>
+                    {product.description && <span className="mt-1 line-clamp-2 block text-sm leading-snug text-custom-gray">{product.description}</span>}
+                    <span className="mt-2 block text-base font-bold text-espresso">{formatPrice(product.price)}</span>
+                  </span>
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-yellow text-black">
+                    <Plus size={22} />
+                  </span>
+                </button>
               ))}
             </div>
           </section>
@@ -189,24 +197,23 @@ export default function Menu() {
       </div>
 
       {selectedProduct && (
-        <div className="fixed inset-0 bg-black/60 z-50 flex items-end sm:items-center justify-center p-4">
-          <div className="bg-white w-full max-w-md rounded-2xl p-6 shadow-xl animate-in slide-in-from-bottom-4">
+        <div className="fixed inset-0 bg-black/60 z-50 flex items-end sm:items-center justify-center sm:p-4">
+          <div className="bg-white w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-t-3xl sm:rounded-2xl p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-xl animate-in slide-in-from-bottom-4">
             <div className="flex justify-between items-center mb-4">
-              <h3 className="font-bold text-xl text-[#1A0A00]">Adicionar item</h3>
-              <button onClick={() => setSelectedProduct(null)} className="p-2 text-custom-gray hover:bg-gray-100 rounded-full">
+              <h3 className="font-bold text-xl text-[#1A0A00]">{selectedProduct.name}</h3>
+              <button onClick={() => setSelectedProduct(null)} aria-label="Fechar" className="p-3 text-custom-gray hover:bg-gray-100 rounded-full">
                 <X size={20} />
               </button>
             </div>
             
-            <p className="font-medium text-medium-brown mb-2">{selectedProduct.name}</p>
-            <p className="text-amber-700 font-bold mb-4">{formatPrice(selectedProduct.price)}</p>
+            {selectedProduct.description && <p className="mb-4 text-sm text-custom-gray">{selectedProduct.description}</p>}
 
             <label className="block mb-2 text-sm font-semibold text-medium-brown">
               Alguma observação? (Opcional)
             </label>
             <textarea 
               className="w-full border-2 border-custom-border/20 rounded-xl p-3 mb-4 focus:border-[#1A0A00] focus:ring-0 outline-none resize-none"
-              rows={3}
+              rows={2}
               placeholder="Ex: Sem chantilly, sem gelo..."
               value={observation}
               onChange={(e) => setObservation(e.target.value)}
@@ -214,44 +221,26 @@ export default function Menu() {
 
             <button 
               onClick={handleConfirmAdd}
-              className="w-full bg-[#1A0A00] text-white font-bold py-3 rounded-xl hover:bg-[#3B1A08] transition-colors"
+              className="flex w-full items-center justify-between rounded-2xl bg-yellow px-5 py-4 font-bold text-black active:scale-[0.98]"
             >
-              Confirmar
+              <span>Adicionar</span>
+              <span>{formatPrice(selectedProduct.price)}</span>
             </button>
           </div>
         </div>
       )}
 
-      {/* BARRA INFERIOR: 80% Finalizar Pedido + 20% Botão Ícone Meus Pedidos */}
-      <div className="fixed bottom-4 left-4 right-4 max-w-md mx-auto z-40 flex items-stretch gap-2">
-        <Link
-          href={totalItems > 0 ? '/checkout' : '#'}
-          onClick={(e) => { if (totalItems === 0) e.preventDefault() }}
-          className={`w-4/5 bg-[#1A0A00] text-white p-4 rounded-2xl shadow-xl flex items-center justify-between transition-transform ${
-            totalItems > 0 ? 'hover:bg-[#3B1A08] active:scale-95' : 'opacity-90 cursor-default'
-          }`}
-        >
-          <div className="flex items-center gap-3">
-            <div className="bg-white/20 p-2 rounded-full">
-              <ShoppingBag size={20} />
-            </div>
-            <span className="font-bold">
-              {totalItems > 0 ? `${totalItems} ${totalItems === 1 ? 'item' : 'itens'}` : '0 itens'}
+      {totalItems > 0 && (
+        <div className="fixed inset-x-0 bottom-0 z-40 bg-gradient-to-t from-gray-50 via-gray-50/90 to-transparent px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-6">
+          <Link href="/checkout" className="mx-auto flex min-h-14 max-w-md items-center justify-between rounded-2xl bg-black px-5 text-white shadow-xl active:scale-[0.98]">
+            <span className="flex items-center gap-3 font-bold">
+              <span className="flex size-7 items-center justify-center rounded-full bg-yellow text-sm text-black">{totalItems}</span>
+              Ver meu pedido
             </span>
-          </div>
-          <span className="font-bold text-lg">{formatPrice(totalPrice)}</span>
-        </Link>
-
-        <Link
-          href="/pedidos"
-          title="Ver Meus Pedidos"
-          className="w-1/5 bg-[#1A0A00] text-white p-4 rounded-2xl shadow-xl flex items-center justify-center hover:bg-[#3B1A08] transition-transform active:scale-95"
-        >
-          <div className="bg-white/20 p-2 rounded-full">
-            <ClipboardList size={20} />
-          </div>
-        </Link>
-      </div>
+            <span className="text-lg font-bold text-yellow">{formatPrice(totalPrice)}</span>
+          </Link>
+        </div>
+      )}
     </main>
   )
 }

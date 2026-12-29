@@ -1,6 +1,7 @@
 'use server'
 
 import { supabaseAdmin as supabase } from '@/lib/supabaseAdmin'
+import { supabaseServer } from '@/lib/supabaseServer'
 
 // O navegador só diz O QUE quer. Preço, nome do produto e total vêm do banco.
 type ItemPedido = { productId: string; quantity: number; observation: string }
@@ -51,9 +52,12 @@ export async function criarPedido(customerName: string, customerEmail: string, i
     })
   }
 
+  // Quem está logado fica como dono do pedido; sem conta, segue vazio
+  const { data: { user } } = await (await supabaseServer()).auth.getUser()
+
   const { data: order, error: orderError } = await supabase
     .from('orders')
-    .insert({ customer_name: nome, customer_email: email || null, total_amount: totalCentavos / 100 })
+    .insert({ customer_name: nome, customer_email: email || null, total_amount: totalCentavos / 100, user_id: user?.id ?? null })
     .select('id, token')
     .single()
 

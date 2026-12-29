@@ -2,6 +2,7 @@
 
 import BrandHeader from '@/components/loja/BrandHeader'
 import { useState } from 'react'
+import { useCliente } from '@/lib/cliente'
 import { useCartStore } from '@/lib/store'
 import { criarPedido } from './actions'
 import { useRouter } from 'next/navigation'
@@ -12,8 +13,13 @@ export default function Checkout() {
   const router = useRouter()
   const { items, updateQuantity, removeItem, totalPrice, clearCart } = useCartStore()
   
-  const [name, setName] = useState('')
-  const [email, setEmail] = useState('')
+  const { cliente, nome } = useCliente()
+
+  // Quem tem conta já vem com os dados preenchidos (e pode trocar)
+  const [nomeDigitado, setName] = useState<string | null>(null)
+  const [emailDigitado, setEmail] = useState<string | null>(null)
+  const name = nomeDigitado ?? nome
+  const email = emailDigitado ?? cliente?.email ?? ''
   const [loading, setLoading] = useState(false)
 
   const formatPrice = (price: number) => {
@@ -81,16 +87,16 @@ export default function Checkout() {
               )}
 
               <div className="flex items-center justify-between mt-2">
-                <button type="button" onClick={() => removeItem(item.id)} className="text-red p-2 hover:bg-red-50 rounded-lg">
+                <button type="button" onClick={() => removeItem(item.id)} aria-label="Remover item" className="text-red p-3 hover:bg-red-50 rounded-lg">
                   <Trash2 size={18} />
                 </button>
 
                 <div className="flex items-center gap-3 bg-gray-100 rounded-lg p-1">
-                  <button type="button" onClick={() => updateQuantity(item.id, -1)} className="p-2 bg-white rounded shadow-sm text-medium-brown">
+                  <button type="button" onClick={() => updateQuantity(item.id, -1)} aria-label="Diminuir" className="p-3 bg-white rounded shadow-sm text-medium-brown">
                     <Minus size={16} />
                   </button>
                   <span className="font-bold w-6 text-center">{item.quantity}</span>
-                  <button type="button" onClick={() => updateQuantity(item.id, 1)} className="p-2 bg-white rounded shadow-sm text-medium-brown">
+                  <button type="button" onClick={() => updateQuantity(item.id, 1)} aria-label="Aumentar" className="p-3 bg-white rounded shadow-sm text-medium-brown">
                     <Plus size={16} />
                   </button>
                 </div>
@@ -104,10 +110,12 @@ export default function Checkout() {
           <h2 className="font-bold text-[#1A0A00]">Seus dados</h2>
           
           <div>
-            <label className="block text-sm font-semibold text-medium-brown mb-1">Nome completo (Obrigatório)</label>
+            <label className="block text-sm font-semibold text-medium-brown mb-1">Seu nome</label>
             <input 
               required
               type="text"
+              autoComplete="name"
+              enterKeyHint="next"
               placeholder="Como devemos te chamar?"
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -119,6 +127,8 @@ export default function Checkout() {
             <label className="block text-sm font-semibold text-medium-brown mb-1">E-mail (Opcional)</label>
             <input 
               type="email"
+              autoComplete="email"
+              inputMode="email"
               placeholder="Para receber novidades no futuro"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -127,14 +137,16 @@ export default function Checkout() {
           </div>
         </section>
 
+        <p className="text-center text-sm text-custom-gray">Na próxima tela você escolhe como pagar: Pix, cartão ou no balcão.</p>
+
         {/* Botão Fixo de Finalizar */}
-        <div className="fixed bottom-4 left-4 right-4 max-w-md mx-auto z-40">
+        <div className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-4 right-4 max-w-md mx-auto z-40">
           <button 
             type="submit"
             disabled={loading}
-            className="w-full bg-[#1A0A00] text-white font-bold p-4 rounded-2xl shadow-xl hover:bg-[#3B1A08] transition-colors disabled:bg-gray-400 flex justify-between items-center"
+            className="w-full bg-yellow text-black font-bold p-4 rounded-2xl shadow-xl disabled:bg-gray-200 flex justify-between items-center"
           >
-            <span>{loading ? 'Processando...' : 'Confirmar Pedido'}</span>
+            <span>{loading ? 'Processando...' : 'Fazer pedido'}</span>
             <span>{formatPrice(totalPrice())}</span>
           </button>
         </div>

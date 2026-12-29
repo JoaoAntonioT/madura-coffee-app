@@ -1,6 +1,7 @@
 import Header from '@/components/site/Header';
 import Hero from '@/components/site/Hero';
 import ProductSection from '@/components/site/ProductSection';
+import MobileBar from '@/components/site/MobileBar';
 import './home.css';
 
 export const metadata = {
@@ -19,6 +20,7 @@ export default function Home() {
       </div>
 
       <ProductSection />
+      <MobileBar />
 
       {/* Rodapé colorido — faixa de marca */}
       <footer style={{ width: '100%', maxWidth: 1440, padding: '0 16px' }}>

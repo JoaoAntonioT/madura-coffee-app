@@ -1,3 +1,5 @@
+import Link from 'next/link';
+
 export default function Hero() {
   return (
     <div className="hero-content">
@@ -11,6 +13,11 @@ export default function Hero() {
           <br />
           alma <span className="highlight">carioca.</span>
         </h1>
+        <div className="hero-ctas">
+          <Link href="/cardapio" className="cta cta--principal">pedir na loja</Link>
+          <a href="#cafes" className="cta cta--secundario">levar café pra casa</a>
+        </div>
+        <p className="hero-info">quinta a domingo, 10h às 18h · Rua Almirante Gavião, 6c</p>
       </div>
     </div>
   );

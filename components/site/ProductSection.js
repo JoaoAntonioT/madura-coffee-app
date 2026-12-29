@@ -20,7 +20,7 @@ export default function ProductSection() {
           ))}
         </div>
 
-        <div className="cafes">
+        <div className="cafes" id="cafes">
           <header className="cafes-topo">
             <p>torra artesanal · Vargem Grande, Rio de Janeiro</p>
             <h2>cafés da semana</h2>

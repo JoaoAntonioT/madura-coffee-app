@@ -1,4 +1,8 @@
 import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
+
+// Carrinho esquecido há mais tempo que isso é descartado (preço e disponibilidade mudam)
+const VALIDADE_CARRINHO = 12 * 60 * 60 * 1000
 
 export type CartItem = {
   id: string;
@@ -17,7 +21,7 @@ interface CartStore {
   totalPrice: () => number;
 }
 
-export const useCartStore = create<CartStore>((set, get) => ({
+export const useCartStore = create<CartStore>()(persist((set, get) => ({
   items: [],
   
   addItem: (product, observation) => {
@@ -55,4 +59,14 @@ export const useCartStore = create<CartStore>((set, get) => ({
   totalItems: () => get().items.reduce((acc, item) => acc + item.quantity, 0),
   
   totalPrice: () => get().items.reduce((acc, item) => acc + (item.product.price * item.quantity), 0),
+}), {
+  name: 'madura-carrinho',
+  // O servidor não enxerga o celular do cliente: a leitura é feita depois que a tela abre
+  skipHydration: true,
+  partialize: (state) => ({ items: state.items, salvoEm: Date.now() }),
+  merge: (salvo, atual) => {
+    const dados = salvo as { items?: CartItem[]; salvoEm?: number } | undefined
+    const valido = dados?.items && Date.now() - (dados.salvoEm || 0) < VALIDADE_CARRINHO
+    return valido ? { ...atual, items: dados.items! } : atual
+  },
 }))

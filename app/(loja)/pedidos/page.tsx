@@ -3,6 +3,7 @@
 import BrandHeader from '@/components/loja/BrandHeader'
 import { useEffect, useState, useCallback } from 'react'
 import { buscarPedidos } from '../pedido/actions'
+import { pedidosDaConta } from '@/lib/conta'
 import Link from 'next/link'
 import { Coffee, Clock, CheckCircle, AlertCircle, ArrowRight, ShoppingBag } from 'lucide-react'
 
@@ -37,16 +38,14 @@ export default function MeusPedidos() {
 
     const allTokens = Array.from(new Set([...(activeToken ? [activeToken] : []), ...savedTokens]))
 
-    if (allTokens.length === 0) {
-      setOrders([])
-      setLoading(false)
-      return
-    }
-
     // Garante que todos estejam sincronizados no histórico
     localStorage.setItem('order_tokens_history', JSON.stringify(allTokens))
 
-    setOrders(await buscarPedidos(allTokens))
+    // Com conta, aparecem também os pedidos feitos em outros aparelhos (sem gravá-los neste)
+    const daConta = await pedidosDaConta(allTokens).catch(() => [])
+    const tokens = Array.from(new Set([...daConta, ...allTokens]))
+
+    setOrders(tokens.length ? await buscarPedidos(tokens) : [])
     setLoading(false)
   }, [])
 

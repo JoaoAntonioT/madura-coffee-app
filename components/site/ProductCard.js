@@ -1,7 +1,8 @@
 'use client';
 
 import Image from 'next/image';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { paginaDeCadastro, useCliente } from '@/lib/cliente';
 import { linkWhatsApp } from '@/data/site/contato';
 
 // Eles moem na hora do pedido: quem encomenda já escolhe como quer
@@ -10,6 +11,21 @@ const moagens = ['em grão', 'coado', 'espresso', 'prensa'];
 export default function ProductCard({ product }) {
   const { name, origin, image, color, tags, price, oldPrice, weight, label } = product;
   const [moagem, setMoagem] = useState(moagens[0]);
+
+  const { convidar } = useCliente();
+
+  // Na volta do login, recupera a moagem que a pessoa tinha escolhido
+  useEffect(() => {
+    const salvo = JSON.parse(localStorage.getItem('madura-encomenda') || 'null');
+    if (salvo?.cafe === name) setMoagem(salvo.moagem);
+  }, [name]);
+
+  const aoEncomendar = (evento) => {
+    if (!convidar) return localStorage.removeItem('madura-encomenda');
+    evento.preventDefault();
+    localStorage.setItem('madura-encomenda', JSON.stringify({ cafe: name, moagem }));
+    window.location.assign(paginaDeCadastro('/#cafes'));
+  };
 
   const pedido = `Oi, Madura! Quero encomendar o ${name} (${weight}), ${moagem === 'em grão' ? 'em grão' : `moído para ${moagem}`}.`;
 
@@ -29,6 +45,11 @@ export default function ProductCard({ product }) {
           ))}
         </ul>
 
+        <p className="cafe-preco">
+          {oldPrice && <s>{oldPrice}</s>}
+          <strong>{price}</strong> <small>/ {weight}</small>
+        </p>
+
         <fieldset className="cafe-moagem">
           <legend>como você quer?</legend>
           {moagens.map((opcao) => (
@@ -39,16 +60,11 @@ export default function ProductCard({ product }) {
           ))}
         </fieldset>
 
-        <div className="cafe-rodape">
-          <p className="cafe-preco">
-            {oldPrice && <s>{oldPrice}</s>}
-            <strong>{price}</strong> <small>/ {weight}</small>
-          </p>
-          <a className="cafe-botao" href={linkWhatsApp(pedido)} target="_blank" rel="noopener noreferrer">
-            encomendar
-          </a>
-        </div>
+        <a className="cafe-botao" href={linkWhatsApp(pedido)} target="_blank" rel="noopener noreferrer" onClick={aoEncomendar}>
+          encomendar pelo WhatsApp
+        </a>
       </div>
+
     </article>
   );
 }
